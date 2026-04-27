@@ -72,8 +72,8 @@ function RoutePricingTable() {
 
   const [selectedRouteId, setSelectedRouteId] = useState(1);
   const [testWeight, setTestWeight] = useState('85');
-  const [originSearch, setOriginSearch] = useState('');
-  const [destSearch, setDestSearch] = useState('');
+//   const [originSearch, setOriginSearch] = useState('');
+//   const [destSearch, setDestSearch] = useState('');
   const [showOriginDropdown, setShowOriginDropdown] = useState(null);
   const [showDestDropdown, setShowDestDropdown] = useState(null);
 
@@ -234,7 +234,8 @@ function RoutePricingTable() {
       <div className="pricing-header">
         <div className="header-top">
           <h1>Pricing Model Calculator</h1>
-          <div className="model-selector">
+        </div>
+        <div className="model-selector">
             <label>Select Pricing Model:</label>
             <select value={pricingModel} onChange={(e) => setPricingModel(e.target.value)}>
               {PRICING_MODELS.map(model => (
@@ -243,7 +244,6 @@ function RoutePricingTable() {
                 </option>
               ))}
             </select>
-          </div>
         </div>
 
         {(pricingModel === 'minFixed' || pricingModel === 'minCumulative') && (
