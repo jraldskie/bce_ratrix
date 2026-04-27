@@ -6,6 +6,8 @@ import {
   calculateCumulativeBracketPricing,
   calculateMinimumFixedBracketPricing,
   calculateMinimumCumulativeBracketPricing,
+  calculateExcessBracketPricing,
+  calculateMinimumExcessBracketPricing,
   formatPrice,
 } from '../utils/calculations';
 import '../styles/RoutePricingTable.css';
@@ -36,17 +38,29 @@ const PRICING_MODELS = [
     name: 'Minimum Cumulative Bracket Pricing',
     formula: 'Base rate + cumulative remaining brackets',
   },
+  {
+    id: 'excess',
+    name: 'Excess Bracket Pricing',
+    formula: '(base weight × base rate) + (excess weight × excess rate)',
+  },
+  {
+    id: 'minExcess',
+    name: 'Minimum Excess Bracket Pricing',
+    formula: 'Base Rate + (excess weight × excess rate)',
+  },
 ];
 
 function RoutePricingTable() {
   const [pricingModel, setPricingModel] = useState('fixed');
   const [baseRate, setBaseRate] = useState('4800');
   const [minBreakweight, setMinBreakweight] = useState('50');
+  const [excessRate, setExcessRate] = useState('95');
   const [routes, setRoutes] = useState([
     {
       id: 1,
       origin: '',
       destination: '',
+      excessRate: 0.0,
       rates: [
         { minWeight: 1, maxWeight: 50, rate: 0.0 },
         { minWeight: 51, maxWeight: 100, rate: 0.0 },
@@ -117,10 +131,24 @@ function RoutePricingTable() {
         return calculateMinimumCumulativeBracketPricing(weight, br, min, remainingBrackets);
       }
 
+      case 'excess': {
+        const baseMaxWeight = selectedRoute.rates[0]?.maxWeight || 50;
+        const baseRt = selectedRoute.rates[0]?.rate || 0;
+        const excessRt = parseFloat(selectedRoute.excessRate) || parseFloat(excessRate) || 0;
+        return calculateExcessBracketPricing(weight, baseMaxWeight, baseRt, excessRt);
+      }
+
+      case 'minExcess': {
+        const baseMaxWeight = selectedRoute.rates[0]?.maxWeight || 50;
+        const br = parseFloat(baseRate) || 0;
+        const excessRt = parseFloat(selectedRoute.excessRate) || parseFloat(excessRate) || 0;
+        return calculateMinimumExcessBracketPricing(weight, baseMaxWeight, br, excessRt);
+      }
+
       default:
         return 0;
     }
-  }, [selectedRoute, testWeight, pricingModel, baseRate, minBreakweight, bracketInfo]);
+  }, [selectedRoute, testWeight, pricingModel, baseRate, minBreakweight, excessRate, bracketInfo]);
 
   const addRow = useCallback(() => {
     const newId = Math.max(...routes.map(r => r.id), 0) + 1;
@@ -134,6 +162,7 @@ function RoutePricingTable() {
       id: newId,
       origin: '',
       destination: '',
+      excessRate: 0.0,
       rates: routes[0]?.rates.length ? routes[0].rates.map(r => ({ ...r })) : defaultRates,
     };
     setRoutes([...routes, newRoute]);
@@ -237,6 +266,29 @@ function RoutePricingTable() {
             </div>
           </div>
         )}
+
+        {(pricingModel === 'excess' || pricingModel === 'minExcess') && (
+          <div className="model-params">
+            {pricingModel === 'minExcess' && (
+              <div className="param-group">
+                <label>Base Rate (₱):</label>
+                <input
+                  type="number"
+                  value={baseRate}
+                  onChange={(e) => setBaseRate(e.target.value)}
+                />
+              </div>
+            )}
+            <div className="param-group">
+              <label>Excess Rate (₱/kg):</label>
+              <input
+                type="number"
+                value={excessRate}
+                onChange={(e) => setExcessRate(e.target.value)}
+              />
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Main Pricing Table */}
@@ -246,32 +298,59 @@ function RoutePricingTable() {
             <tr>
               <th className="th-origin">Origin</th>
               <th className="th-destination">Destination</th>
-              {routes[0]?.rates.map((rate, idx) => (
-                <th key={idx} className="th-bracket">
-                  <div className="bracket-edit">
-                    <input
-                      type="number"
-                      value={rate.minWeight}
-                      onChange={(e) => updateBracket(idx, 'minWeight', e.target.value)}
-                      className="bracket-input"
-                      title="Min weight"
-                    />
-                    <span className="bracket-dash">-</span>
-                    <input
-                      type="number"
-                      value={rate.maxWeight}
-                      onChange={(e) => updateBracket(idx, 'maxWeight', e.target.value)}
-                      className="bracket-input"
-                      title="Max weight"
-                    />
-                  </div>
-                </th>
-              ))}
-              <th className="th-breakweight">
-                <button className="btn-breakweight" onClick={addBreakweight}>
-                  + Break weight
-                </button>
-              </th>
+              {(pricingModel === 'excess' || pricingModel === 'minExcess') ? (
+                <>
+                  <th className="th-bracket">
+                    <div className="bracket-edit">
+                      <input
+                        type="number"
+                        value={routes[0]?.rates[0]?.minWeight || 1}
+                        onChange={(e) => updateBracket(0, 'minWeight', e.target.value)}
+                        className="bracket-input"
+                        title="Min weight"
+                      />
+                      <span className="bracket-dash">-</span>
+                      <input
+                        type="number"
+                        value={routes[0]?.rates[0]?.maxWeight || 50}
+                        onChange={(e) => updateBracket(0, 'maxWeight', e.target.value)}
+                        className="bracket-input"
+                        title="Max weight"
+                      />
+                    </div>
+                  </th>
+                  <th className="th-bracket">Excess</th>
+                </>
+              ) : (
+                <>
+                  {routes[0]?.rates.map((rate, idx) => (
+                    <th key={idx} className="th-bracket">
+                      <div className="bracket-edit">
+                        <input
+                          type="number"
+                          value={rate.minWeight}
+                          onChange={(e) => updateBracket(idx, 'minWeight', e.target.value)}
+                          className="bracket-input"
+                          title="Min weight"
+                        />
+                        <span className="bracket-dash">-</span>
+                        <input
+                          type="number"
+                          value={rate.maxWeight}
+                          onChange={(e) => updateBracket(idx, 'maxWeight', e.target.value)}
+                          className="bracket-input"
+                          title="Max weight"
+                        />
+                      </div>
+                    </th>
+                  ))}
+                  <th className="th-breakweight">
+                    <button className="btn-breakweight" onClick={addBreakweight}>
+                      + Break weight
+                    </button>
+                  </th>
+                </>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -333,17 +412,42 @@ function RoutePricingTable() {
                     )}
                   </div>
                 </td>
-                {route.rates.map((rate, rateIdx) => (
-                  <td key={rateIdx} className="td-rate">
-                    <input
-                      type="number"
-                      step="0.01"
-                      value={rate.rate}
-                      onChange={(e) => updateRate(route.id, rateIdx, 'rate', e.target.value)}
-                      className="rate-cell"
-                    />
-                  </td>
-                ))}
+                {(pricingModel === 'excess' || pricingModel === 'minExcess') ? (
+                  <>
+                    <td className="td-rate">
+                      <input
+                        type="number"
+                        step="0.01"
+                        value={route.rates[0]?.rate || 0}
+                        onChange={(e) => updateRate(route.id, 0, 'rate', e.target.value)}
+                        className="rate-cell"
+                      />
+                    </td>
+                    <td className="td-rate">
+                      <input
+                        type="number"
+                        step="0.01"
+                        value={route.excessRate || 0}
+                        onChange={(e) => updateRoute(route.id, 'excessRate', parseFloat(e.target.value) || 0)}
+                        className="rate-cell"
+                      />
+                    </td>
+                  </>
+                ) : (
+                  <>
+                    {route.rates.map((rate, rateIdx) => (
+                      <td key={rateIdx} className="td-rate">
+                        <input
+                          type="number"
+                          step="0.01"
+                          value={rate.rate}
+                          onChange={(e) => updateRate(route.id, rateIdx, 'rate', e.target.value)}
+                          className="rate-cell"
+                        />
+                      </td>
+                    ))}
+                  </>
+                )}
                 <td className="td-action">
                   <button
                     className="btn-delete"
@@ -402,6 +506,20 @@ function RoutePricingTable() {
               {pricingModel === 'minCumulative' && (
                 <>
                   <p>Base Rate: {formatPrice(baseRate)} + Cumulative for remaining weight</p>
+                </>
+              )}
+              {pricingModel === 'excess' && selectedRoute && (
+                <>
+                  <p>Base bracket: 1-{selectedRoute.rates[0]?.maxWeight}kg at {formatPrice(selectedRoute.rates[0]?.rate)}/kg</p>
+                  <p>Excess weight: {testWeight} - {selectedRoute.rates[0]?.maxWeight} = {Math.max(0, testWeight - selectedRoute.rates[0]?.maxWeight)}kg at {formatPrice(excessRate)}/kg</p>
+                  <p>Calculation: ({selectedRoute.rates[0]?.maxWeight} × {formatPrice(selectedRoute.rates[0]?.rate)}) + ({Math.max(0, testWeight - selectedRoute.rates[0]?.maxWeight)} × {formatPrice(excessRate)})</p>
+                </>
+              )}
+              {pricingModel === 'minExcess' && selectedRoute && (
+                <>
+                  <p>Base Rate: {formatPrice(baseRate)}</p>
+                  <p>Excess weight: {testWeight} - {selectedRoute.rates[0]?.maxWeight} = {Math.max(0, testWeight - selectedRoute.rates[0]?.maxWeight)}kg at {formatPrice(excessRate)}/kg</p>
+                  <p>Calculation: {formatPrice(baseRate)} + ({Math.max(0, testWeight - selectedRoute.rates[0]?.maxWeight)} × {formatPrice(excessRate)})</p>
                 </>
               )}
               <p className="total-calc">The Freight charge for the shipment is <strong>{formatPrice(calculatedTotal)}</strong>; additional charges are not included in this price.</p>
@@ -467,6 +585,10 @@ function RoutePricingTable() {
                   ? `${testWeight}kg vs min:${minBreakweight}kg, base:${formatPrice(baseRate)}`
                   : pricingModel === 'minCumulative'
                   ? `Base ${formatPrice(baseRate)} + remaining brackets`
+                  : pricingModel === 'excess' && selectedRoute
+                  ? `(${selectedRoute.rates[0]?.maxWeight} × ${formatPrice(selectedRoute.rates[0]?.rate)}) + (${Math.max(0, testWeight - selectedRoute.rates[0]?.maxWeight)} × ${formatPrice(excessRate)})`
+                  : pricingModel === 'minExcess' && selectedRoute
+                  ? `${formatPrice(baseRate)} + (${Math.max(0, testWeight - selectedRoute.rates[0]?.maxWeight)} × ${formatPrice(excessRate)})`
                   : '—'}
               </td>
             </tr>

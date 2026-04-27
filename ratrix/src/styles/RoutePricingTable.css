@@ -151,11 +151,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .bracket-input {
-  width: 50px;
+  width: 65px;
   padding: 6px 8px;
   border: 2px solid white;
   border-radius: 3px;
@@ -175,7 +175,7 @@
 .bracket-dash {
   color: white;
   font-weight: bold;
-  font-size: 1.1rem;
+  font-size: 1.3rem;
 }
 
 .th-breakweight {
@@ -221,13 +221,15 @@
 
 .location-dropdown input {
   width: 100%;
-  padding: 10px 12px;
+  padding: 12px 12px;
   border: 2px solid #e0e0e0;
   border-radius: 4px;
-  font-size: 0.9rem;
+  font-size: 1rem;
   font-weight: 500;
   background: white;
   transition: all 0.2s;
+  color: #333;
+  line-height: 1.5;
 }
 
 .location-dropdown input:focus {
@@ -271,14 +273,16 @@
 /* Rate Input Cell */
 .rate-cell {
   width: 100%;
-  padding: 10px 8px;
+  padding: 12px 10px;
   border: 2px solid #e0e0e0;
   border-radius: 4px;
-  font-size: 0.9rem;
+  font-size: 1rem;
   text-align: center;
-  font-weight: 500;
+  font-weight: 600;
   background: white;
   transition: all 0.2s;
+  color: #333;
+  line-height: 1.5;
 }
 
 .rate-cell:focus {

@@ -71,15 +71,15 @@ export const PHILIPPINES_LOCATIONS = [
   'Bangui',
 ];
 
-export const CUSTOMER_NAMES = [
-  'Customer A',
-  'Customer B',
-  'Customer C',
-  'Customer D',
-  'Customer E',
-  'Retail Partner',
-  'Wholesale Partner',
-  'Corporate Client',
-  'Individual Shipper',
-  'Business Account',
-];
+// export const CUSTOMER_NAMES = [
+//   'Customer A',
+//   'Customer B',
+//   'Customer C',
+//   'Customer D',
+//   'Customer E',
+//   'Retail Partner',
+//   'Wholesale Partner',
+//   'Corporate Client',
+//   'Individual Shipper',
+//   'Business Account',
+// ];

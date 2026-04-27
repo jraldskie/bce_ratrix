@@ -102,6 +102,41 @@ export const calculateMinimumCumulativeBracketPricing = (weight, baseRate, minWe
 };
 
 /**
+ * Excess Bracket Pricing: (base weight x base rate) + (excess weight x excess rate)
+ * @param {number} weight - Actual weight
+ * @param {number} baseMaxWeight - Maximum weight for base bracket
+ * @param {number} baseRate - Rate for base bracket
+ * @param {number} excessRate - Rate for excess weight
+ * @returns {number} Total price
+ */
+export const calculateExcessBracketPricing = (weight, baseMaxWeight, baseRate, excessRate) => {
+  if (weight <= baseMaxWeight) {
+    return weight * baseRate;
+  }
+  const baseCharge = baseMaxWeight * baseRate;
+  const excessWeight = weight - baseMaxWeight;
+  const excessCharge = excessWeight * excessRate;
+  return baseCharge + excessCharge;
+};
+
+/**
+ * Minimum Excess Bracket Pricing: Base Rate + (excess weight x excess rate)
+ * @param {number} weight - Actual weight
+ * @param {number} baseMaxWeight - Maximum weight for base bracket
+ * @param {number} baseRate - Flat base rate (minimum)
+ * @param {number} excessRate - Rate for excess weight
+ * @returns {number} Total price
+ */
+export const calculateMinimumExcessBracketPricing = (weight, baseMaxWeight, baseRate, excessRate) => {
+  if (weight <= baseMaxWeight) {
+    return baseRate;
+  }
+  const excessWeight = weight - baseMaxWeight;
+  const excessCharge = excessWeight * excessRate;
+  return baseRate + excessCharge;
+};
+
+/**
  * Format price to PHP currency
  * @param {number} price - Price to format
  * @returns {string} Formatted price string
