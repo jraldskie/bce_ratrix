@@ -1,0 +1,680 @@
+/* Route Pricing Table - Complete Layout Styles */
+
+* {
+  box-sizing: border-box;
+}
+
+.route-pricing-container {
+  width: 100%;
+  background: #f5f5f5;
+  padding: 30px 20px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Header */
+.pricing-header {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.header-top {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-bottom: 15px;
+}
+
+.pricing-header h1 {
+  font-size: 2rem;
+  color: #00bfa5;
+  margin: 0;
+  font-weight: 700;
+}
+
+.model-selector {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.model-selector label {
+  font-weight: 600;
+  color: #333;
+  white-space: nowrap;
+}
+
+.model-selector select {
+  padding: 10px 15px;
+  border: 2px solid #00bfa5;
+  border-radius: 4px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  background: white;
+  color: #333;
+  cursor: pointer;
+  min-width: 250px;
+}
+
+.model-selector select:focus {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(0, 191, 165, 0.2);
+}
+
+.model-params {
+  display: flex;
+  gap: 20px;
+  justify-content: center;
+  flex-wrap: wrap;
+  padding: 15px;
+  background: #f5f5f5;
+  border-radius: 4px;
+}
+
+.param-group {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.param-group label {
+  font-weight: 600;
+  color: #333;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.param-group input {
+  padding: 8px 12px;
+  border: 2px solid #00bfa5;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  width: 120px;
+  background: white;
+  font-weight: 500;
+}
+
+.param-group input:focus {
+  outline: none;
+  background: #f9fffe;
+  box-shadow: 0 0 0 3px rgba(0, 191, 165, 0.2);
+}
+
+/* Pricing Table */
+.pricing-table-wrapper {
+  background: white;
+  border-radius: 8px;
+  overflow: visible;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  margin-bottom: 20px;
+}
+
+.pricing-table {
+  width: 100%;
+  border-collapse: collapse;
+  position: relative;
+}
+
+.pricing-table thead {
+  background: linear-gradient(135deg, #00bfa5 0%, #00a394 100%);
+}
+
+.pricing-table th {
+  padding: 16px 12px;
+  text-align: center;
+  font-weight: 600;
+  color: white;
+  font-size: 0.95rem;
+  border-right: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.pricing-table th:last-child {
+  border-right: none;
+}
+
+.th-origin {
+  text-align: left;
+  min-width: 140px;
+}
+
+.th-destination {
+  text-align: left;
+  min-width: 140px;
+}
+
+.th-bracket {
+  min-width: 100px;
+}
+
+.bracket-edit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.bracket-input {
+  width: 50px;
+  padding: 6px 8px;
+  border: 2px solid white;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.95);
+  color: #00897b;
+  font-weight: 600;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.bracket-input:focus {
+  outline: none;
+  background: white;
+  box-shadow: 0 0 0 2px rgba(0, 137, 123, 0.3);
+}
+
+.bracket-dash {
+  color: white;
+  font-weight: bold;
+  font-size: 1.1rem;
+}
+
+.th-breakweight {
+  min-width: 150px;
+}
+
+.pricing-table tbody tr {
+  border-bottom: 1px solid #e8e8e8;
+  transition: background-color 0.2s;
+  position: relative;
+}
+
+.pricing-table tbody tr:hover {
+  background-color: #fafafa;
+}
+
+.pricing-table td {
+  padding: 12px;
+  text-align: center;
+}
+
+.td-origin,
+.td-destination {
+  text-align: left;
+  padding: 12px;
+  position: relative;
+  overflow: visible;
+}
+
+.td-rate {
+  padding: 8px 4px;
+}
+
+.td-action {
+  text-align: center;
+}
+
+/* Location Dropdown */
+.location-dropdown {
+  position: relative;
+  z-index: 1000;
+}
+
+.location-dropdown input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 2px solid #e0e0e0;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  background: white;
+  transition: all 0.2s;
+}
+
+.location-dropdown input:focus {
+  outline: none;
+  border-color: #00bfa5;
+  background: #f9fffe;
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: white;
+  border: 2px solid #00bfa5;
+  border-top: none;
+  border-radius: 0 0 4px 4px;
+  max-height: 300px;
+  overflow-y: auto;
+  z-index: 9999;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+}
+
+.dropdown-item {
+  padding: 10px 12px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  border-bottom: 1px solid #f0f0f0;
+  transition: background-color 0.15s;
+}
+
+.dropdown-item:last-child {
+  border-bottom: none;
+}
+
+.dropdown-item:hover {
+  background-color: #e0f7f6;
+  color: #00897b;
+}
+
+/* Rate Input Cell */
+.rate-cell {
+  width: 100%;
+  padding: 10px 8px;
+  border: 2px solid #e0e0e0;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  text-align: center;
+  font-weight: 500;
+  background: white;
+  transition: all 0.2s;
+}
+
+.rate-cell:focus {
+  outline: none;
+  border-color: #00bfa5;
+  background: #f9fffe;
+}
+
+/* Delete Button */
+.btn-delete {
+  background: #ff6b6b;
+  color: white;
+  border: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 1.2rem;
+  font-weight: bold;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-delete:hover:not(:disabled) {
+  background: #ff5252;
+  transform: scale(1.05);
+}
+
+.btn-delete:disabled {
+  background: #ccc;
+  cursor: not-allowed;
+}
+
+/* Break Weight Button */
+.btn-breakweight {
+  background: #00bfa5;
+  color: white;
+  border: none;
+  padding: 10px 14px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.btn-breakweight:hover {
+  background: #00a391;
+  transform: translateY(-1px);
+}
+
+/* Add Row Section */
+.add-row-section {
+  text-align: left;
+  margin-bottom: 20px;
+}
+
+.btn-add-row {
+  background: #00897b;
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: all 0.2s;
+}
+
+.btn-add-row:hover {
+  background: #00695c;
+  transform: translateY(-1px);
+}
+
+/* Scenario Section */
+.scenario-section {
+  background: #d7f3f0;
+  border-left: 5px solid #00bfa5;
+  margin-bottom: 20px;
+  border-radius: 4px;
+}
+
+.scenario-header {
+  background: #00897b;
+  color: white;
+  padding: 12px 16px;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.scenario-content {
+  padding: 16px;
+  color: #333;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.scenario-content p {
+  margin: 8px 0;
+}
+
+.scenario-content p:first-child {
+  margin-top: 0;
+}
+
+.scenario-content p:last-child {
+  margin-bottom: 0;
+}
+
+.scenario-content .total-calc {
+  font-weight: 600;
+  color: #00897b;
+  margin-top: 12px !important;
+}
+
+/* Test Section */
+.test-section {
+  background: white;
+  padding: 16px;
+  border-radius: 4px;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.test-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 16px;
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.control-group label {
+  font-weight: 600;
+  color: #333;
+  font-size: 0.9rem;
+}
+
+.route-selector,
+.weight-input {
+  padding: 10px 12px;
+  border: 2px solid #e0e0e0;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  background: white;
+  transition: all 0.2s;
+}
+
+.route-selector:focus,
+.weight-input:focus {
+  outline: none;
+  border-color: #00bfa5;
+  background: #f9fffe;
+}
+
+/* Formula Section */
+.formula-section {
+  background: white;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.formula-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.formula-table tbody tr {
+  border-bottom: 1px solid #e8e8e8;
+}
+
+.formula-table tbody tr:last-child {
+  border-bottom: none;
+}
+
+.formula-table td {
+  padding: 14px 16px;
+  font-size: 0.95rem;
+}
+
+.formula-table .label {
+  background: #00897b;
+  color: white;
+  font-weight: 600;
+  width: 160px;
+  white-space: nowrap;
+}
+
+.formula-table .value {
+  color: #333;
+  font-weight: 500;
+}
+
+.formula-table .total-row .label {
+  background: #00bfa5;
+}
+
+.formula-table .total-row .value {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #00897b;
+}
+
+/* Responsive Design */
+@media (max-width: 1024px) {
+  .pricing-table-wrapper {
+    overflow-x: auto;
+  }
+
+  .pricing-table {
+    min-width: 800px;
+  }
+
+  .th-origin,
+  .th-destination {
+    min-width: 120px;
+  }
+
+  .th-bracket {
+    min-width: 90px;
+  }
+
+  .header-top {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .model-selector {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .model-selector select {
+    min-width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .route-pricing-container {
+    padding: 20px 15px;
+  }
+
+  .pricing-header h1 {
+    font-size: 1.6rem;
+  }
+
+  .header-top {
+    flex-direction: column;
+  }
+
+  .model-selector {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .model-selector label {
+    width: 100%;
+    text-align: left;
+  }
+
+  .model-selector select {
+    width: 100%;
+    min-width: unset;
+  }
+
+  .model-params {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .param-group {
+    flex-direction: column;
+  }
+
+  .param-group input {
+    width: 100%;
+  }
+
+  .pricing-table-wrapper {
+    overflow-x: auto;
+  }
+
+  .pricing-table {
+    min-width: 700px;
+  }
+
+  .pricing-table th,
+  .pricing-table td {
+    padding: 10px 8px;
+    font-size: 0.85rem;
+  }
+
+  .th-origin,
+  .th-destination {
+    min-width: 100px;
+  }
+
+  .btn-breakweight {
+    padding: 8px 10px;
+    font-size: 0.75rem;
+  }
+
+  .scenario-content {
+    font-size: 0.85rem;
+    padding: 12px;
+  }
+
+  .test-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .formula-table td {
+    padding: 12px 14px;
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .route-pricing-container {
+    padding: 15px 10px;
+  }
+
+  .pricing-header h1 {
+    font-size: 1.3rem;
+  }
+
+  .model-selector {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .model-selector select {
+    width: 100%;
+    font-size: 0.85rem;
+  }
+
+  .pricing-table-wrapper {
+    overflow-x: auto;
+  }
+
+  .pricing-table {
+    min-width: 600px;
+  }
+
+  .pricing-table th,
+  .pricing-table td {
+    padding: 8px 6px;
+    font-size: 0.8rem;
+  }
+
+  .th-origin,
+  .th-destination {
+    min-width: 90px;
+  }
+
+  .th-bracket {
+    min-width: 75px;
+  }
+
+  .btn-delete {
+    width: 26px;
+    height: 26px;
+    font-size: 1rem;
+  }
+
+  .btn-add-row {
+    padding: 10px 16px;
+    font-size: 0.85rem;
+  }
+
+  .scenario-header {
+    padding: 10px 12px;
+    font-size: 0.9rem;
+  }
+
+  .scenario-content {
+    font-size: 0.8rem;
+    padding: 10px;
+    line-height: 1.5;
+  }
+
+  .formula-table td {
+    padding: 10px 12px;
+    font-size: 0.85rem;
+  }
+
+  .formula-table .label {
+    width: 130px;
+  }
+}
