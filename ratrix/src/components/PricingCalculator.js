@@ -5,6 +5,8 @@ import {
   calculateCumulativeBracketPricing,
   calculateMinimumFixedBracketPricing,
   calculateMinimumCumulativeBracketPricing,
+  calculateExcessBracketPricing,
+  calculateMinimumExcessBracketPricing,
   formatPrice,
 } from '../utils/calculations';
 import { PHILIPPINES_LOCATIONS, CUSTOMER_NAMES } from '../utils/locations';
@@ -14,8 +16,10 @@ const PRICING_MODELS = [
   { id: 'fixed', name: 'Fixed Bracket Pricing', formula: 'Actual Weight × Bracket Rate' },
   { id: 'flat', name: 'Flat Bracket Pricing', formula: 'Fixed rate if weight within range' },
   { id: 'cumulative', name: 'Cumulative Bracket Pricing', formula: 'Distributed across brackets' },
-  { id: 'minFixed', name: 'Minimum Fixed Bracket Pricing', formula: 'Minimum rate within range or calculated' },
-  { id: 'minCumulative', name: 'Minimum Cumulative Bracket Pricing', formula: 'Base rate + remaining brackets' },
+  { id: 'minFixed', name: 'Minimum Fixed Bracket Pricing', formula: 'Weight × Rate from table' },
+  { id: 'minCumulative', name: 'Minimum Cumulative Bracket Pricing', formula: 'Weight distributed across brackets' },
+  { id: 'excess', name: 'Excess Bracket Pricing', formula: 'Weight distributed across brackets' },
+  { id: 'minExcess', name: 'Minimum Excess Bracket Pricing', formula: 'Weight distributed across brackets' },
 ];
 
 function PricingCalculator() {
@@ -25,13 +29,11 @@ function PricingCalculator() {
   const [pricingModel, setPricingModel] = useState('fixed');
   const [weight, setWeight] = useState('');
   const [brackets, setBrackets] = useState([
-    { id: 1, minWeight: 1, maxWeight: 50, rate: 100 },
-    { id: 2, minWeight: 51, maxWeight: 100, rate: 95 },
-    { id: 3, minWeight: 101, maxWeight: 150, rate: 90 },
-    { id: 4, minWeight: 151, maxWeight: 500, rate: 85 },
+    { id: 1, minWeight: 1, maxWeight: 50, rate: 100, baseRate: 4800, flatRate: 4800 },
+    { id: 2, minWeight: 51, maxWeight: 100, rate: 95, baseRate: 9500, flatRate: 9500 },
+    { id: 3, minWeight: 101, maxWeight: 150, rate: 90, baseRate: 13500, flatRate: 13500 },
+    { id: 4, minWeight: 151, maxWeight: 500, rate: 85, baseRate: 42500, flatRate: 42500 },
   ]);
-  const [baseRate, setBaseRate] = useState('4800');
-  const [minWeight, setMinWeight] = useState('50');
   const [originSearch, setOriginSearch] = useState('');
   const [destSearch, setDestSearch] = useState('');
   const [showOriginDropdown, setShowOriginDropdown] = useState(false);
@@ -58,7 +60,7 @@ function PricingCalculator() {
 
   const addBracket = useCallback(() => {
     const newId = Math.max(...brackets.map(b => b.id), 0) + 1;
-    setBrackets([...brackets, { id: newId, minWeight: 0, maxWeight: 0, rate: 0 }]);
+    setBrackets([...brackets, { id: newId, minWeight: 0, maxWeight: 0, rate: 0, baseRate: 0, flatRate: 0 }]);
   }, [brackets]);
 
   const deleteBracket = useCallback((id) => {
@@ -83,25 +85,132 @@ function PricingCalculator() {
         return calculateCumulativeBracketPricing(w, brackets);
 
       case 'minFixed':
-        const min = parseFloat(minWeight);
-        const max = brackets[0]?.maxWeight || 50;
-        const br = parseFloat(baseRate) || 0;
-        const stdRate = brackets[0]?.rate || 0;
-        return calculateMinimumFixedBracketPricing(w, min, max, br, stdRate);
+        return calculateMinimumFixedBracketPricing(w, brackets);
 
       case 'minCumulative':
-        const min2 = parseFloat(minWeight);
-        const br2 = parseFloat(baseRate) || 0;
-        const remainingBrackets = brackets.slice(1);
-        return calculateMinimumCumulativeBracketPricing(w, br2, min2, remainingBrackets);
+        return calculateMinimumCumulativeBracketPricing(w, brackets);
+
+      case 'excess':
+        return calculateExcessBracketPricing(w, brackets);
+
+      case 'minExcess':
+        return calculateMinimumExcessBracketPricing(w, brackets);
 
       default:
         return 0;
     }
-  }, [weight, pricingModel, brackets, baseRate, minWeight]);
+  }, [weight, pricingModel, brackets]);
 
   const total = calculateTotal();
   const activeModel = PRICING_MODELS.find(m => m.id === pricingModel);
+
+  // Generate exact formula breakdown
+  const getFormulaBreakdown = useCallback(() => {
+    const w = parseFloat(weight);
+    if (isNaN(w) || w <= 0) return '';
+
+    let breakdown = '';
+    let matchingBracket = null;
+    let remaining = w;
+
+    switch (pricingModel) {
+      case 'fixed':
+        matchingBracket = brackets.find(b => w >= b.minWeight && w <= b.maxWeight);
+        if (matchingBracket) {
+          breakdown = `${w} kg × ₱${matchingBracket.rate}/kg = ₱${(w * matchingBracket.rate).toFixed(2)}`;
+        }
+        break;
+
+      case 'flat':
+        matchingBracket = brackets.find(b => w >= b.minWeight && w <= b.maxWeight);
+        if (matchingBracket) {
+          breakdown = `${w} kg falls in [${matchingBracket.minWeight}-${matchingBracket.maxWeight}] bracket = ₱${matchingBracket.flatRate.toFixed(2)} (flat rate)`;
+        }
+        break;
+
+      case 'cumulative':
+        let parts = [];
+        remaining = w;
+        for (let bracket of brackets) {
+          if (remaining <= 0) break;
+          const bracketSize = bracket.maxWeight - bracket.minWeight + 1;
+          const weightInBracket = Math.min(remaining, bracketSize);
+          if (weightInBracket > 0) {
+            parts.push(`(${weightInBracket} kg × ₱${bracket.rate}/kg)`);
+            remaining -= weightInBracket;
+          }
+        }
+        breakdown = parts.join(' + ') + ` = ₱${total.toFixed(2)}`;
+        break;
+
+      case 'minFixed':
+        matchingBracket = brackets.find(b => w >= b.minWeight && w <= b.maxWeight);
+        if (matchingBracket) {
+          breakdown = `${w} kg falls in [${matchingBracket.minWeight}-${matchingBracket.maxWeight}] bracket = ₱${matchingBracket.baseRate.toFixed(2)} (base rate/minimum)`;
+        }
+        break;
+
+      case 'minCumulative':
+        matchingBracket = brackets.find(b => w >= b.minWeight && w <= b.maxWeight);
+        if (matchingBracket) {
+          let parts = [];
+          parts.push(`₱${matchingBracket.baseRate.toFixed(2)} (base rate for 1st bracket)`);
+          remaining = w - (matchingBracket.maxWeight - matchingBracket.minWeight + 1);
+          let bracketIndex = brackets.indexOf(matchingBracket);
+          for (let i = bracketIndex + 1; i < brackets.length && remaining > 0; i++) {
+            const bracket = brackets[i];
+            const bracketSize = bracket.maxWeight - bracket.minWeight + 1;
+            const weightInBracket = Math.min(remaining, bracketSize);
+            if (weightInBracket > 0) {
+              parts.push(`(${weightInBracket} kg × ₱${bracket.rate}/kg)`);
+              remaining -= weightInBracket;
+            }
+          }
+          breakdown = parts.join(' + ') + ` = ₱${total.toFixed(2)}`;
+        }
+        break;
+
+      case 'excess':
+        let parts2 = [];
+        remaining = w;
+        for (let bracket of brackets) {
+          if (remaining <= 0) break;
+          const bracketSize = bracket.maxWeight - bracket.minWeight + 1;
+          const weightInBracket = Math.min(remaining, bracketSize);
+          if (weightInBracket > 0) {
+            parts2.push(`(${weightInBracket} kg × ₱${bracket.rate}/kg)`);
+            remaining -= weightInBracket;
+          }
+        }
+        breakdown = parts2.join(' + ') + ` = ₱${total.toFixed(2)}`;
+        break;
+
+      case 'minExcess':
+        matchingBracket = brackets.find(b => w >= b.minWeight && w <= b.maxWeight);
+        if (matchingBracket) {
+          let parts3 = [];
+          parts3.push(`₱${matchingBracket.baseRate.toFixed(2)} (base rate for 1st bracket)`);
+          remaining = w - (matchingBracket.maxWeight - matchingBracket.minWeight + 1);
+          let bracketIndex = brackets.indexOf(matchingBracket);
+          for (let i = bracketIndex + 1; i < brackets.length && remaining > 0; i++) {
+            const bracket = brackets[i];
+            const bracketSize = bracket.maxWeight - bracket.minWeight + 1;
+            const weightInBracket = Math.min(remaining, bracketSize);
+            if (weightInBracket > 0) {
+              parts3.push(`(${weightInBracket} kg × ₱${bracket.rate}/kg)`);
+              remaining -= weightInBracket;
+            }
+          }
+          breakdown = parts3.join(' + ') + ` = ₱${total.toFixed(2)}`;
+        }
+        break;
+
+      default:
+        breakdown = '';
+    }
+
+    return breakdown;
+  }, [weight, pricingModel, brackets, total]);
 
   return (
     <div className="pricing-calculator">
@@ -243,36 +352,18 @@ function PricingCalculator() {
         <div className="bracket-section">
           <div className="section-header">
             <h2>Bracket Rates Configuration</h2>
-            {(pricingModel === 'minFixed' || pricingModel === 'minCumulative') && (
-              <div className="base-rate-input">
-                <label>Base Rate (₱):</label>
-                <input
-                  type="number"
-                  value={baseRate}
-                  onChange={(e) => setBaseRate(e.target.value)}
-                />
-              </div>
-            )}
-            {(pricingModel === 'minFixed' || pricingModel === 'minCumulative') && (
-              <div className="base-rate-input">
-                <label>Min Weight (kg):</label>
-                <input
-                  type="number"
-                  value={minWeight}
-                  onChange={(e) => setMinWeight(e.target.value)}
-                />
-              </div>
-            )}
           </div>
 
           <div className="brackets-table">
             <table>
               <thead>
                 <tr>
-                  <th>Break Weight</th>
-                  <th>Min Weight (kg)</th>
-                  <th>Max Weight (kg)</th>
-                  <th>Rate (₱)</th>
+                  <th>Break</th>
+                  <th>Min (kg)</th>
+                  <th>Max (kg)</th>
+                  <th>Rate (₱/kg)</th>
+                  <th>Base Rate (₱)</th>
+                  <th>Flat Rate (₱)</th>
                   <th>Action</th>
                 </tr>
               </thead>
@@ -299,6 +390,22 @@ function PricingCalculator() {
                         type="number"
                         value={bracket.rate}
                         onChange={(e) => handleBracketChange(bracket.id, 'rate', e.target.value)}
+                        step="0.01"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        value={bracket.baseRate || 0}
+                        onChange={(e) => handleBracketChange(bracket.id, 'baseRate', e.target.value)}
+                        step="0.01"
+                      />
+                    </td>
+                    <td>
+                      <input
+                        type="number"
+                        value={bracket.flatRate || 0}
+                        onChange={(e) => handleBracketChange(bracket.id, 'flatRate', e.target.value)}
                         step="0.01"
                       />
                     </td>
@@ -342,6 +449,10 @@ function PricingCalculator() {
                       <span className="value">{origin} → {destination}</span>
                     </div>
                   )}
+                  <div className="detail-row formula-breakdown">
+                    <span className="label">Formula:</span>
+                    <span className="value formula">{getFormulaBreakdown()}</span>
+                  </div>
                   <div className="detail-row total">
                     <span className="label">Total Freight:</span>
                     <span className="value total-amount">{formatPrice(total)}</span>

@@ -31,30 +31,27 @@ const PRICING_MODELS = [
   {
     id: 'minFixed',
     name: 'Minimum Fixed Bracket Pricing',
-    formula: 'Base rate if within min range, else weight × rate',
+    formula: 'Weight × Rate from table',
   },
   {
     id: 'minCumulative',
     name: 'Minimum Cumulative Bracket Pricing',
-    formula: 'Base rate + cumulative remaining brackets',
+    formula: 'Weight distributed across brackets',
   },
   {
     id: 'excess',
     name: 'Excess Bracket Pricing',
-    formula: '(base weight × base rate) + (excess weight × excess rate)',
+    formula: 'Weight distributed across brackets',
   },
   {
     id: 'minExcess',
     name: 'Minimum Excess Bracket Pricing',
-    formula: 'Base Rate + (excess weight × excess rate)',
+    formula: 'Weight distributed across brackets',
   },
 ];
 
 function RoutePricingTable() {
   const [pricingModel, setPricingModel] = useState('fixed');
-  const [baseRate, setBaseRate] = useState('4800');
-  const [minBreakweight, setMinBreakweight] = useState('50');
-  const [excessRate, setExcessRate] = useState('95');
   const [routes, setRoutes] = useState([
     {
       id: 1,
@@ -72,8 +69,6 @@ function RoutePricingTable() {
 
   const [selectedRouteId, setSelectedRouteId] = useState(1);
   const [testWeight, setTestWeight] = useState('85');
-//   const [originSearch, setOriginSearch] = useState('');
-//   const [destSearch, setDestSearch] = useState('');
   const [showOriginDropdown, setShowOriginDropdown] = useState(null);
   const [showDestDropdown, setShowDestDropdown] = useState(null);
 
@@ -117,38 +112,25 @@ function RoutePricingTable() {
         return calculateCumulativeBracketPricing(weight, selectedRoute.rates);
 
       case 'minFixed': {
-        const min = parseInt(minBreakweight);
-        const max = selectedRoute.rates[0]?.maxWeight || 50;
-        const br = parseFloat(baseRate) || 0;
-        const stdRate = selectedRoute.rates[0]?.rate || 0;
-        return calculateMinimumFixedBracketPricing(weight, min, max, br, stdRate);
+        return calculateMinimumFixedBracketPricing(weight, selectedRoute.rates);
       }
 
       case 'minCumulative': {
-        const br = parseFloat(baseRate) || 0;
-        const min = parseInt(minBreakweight);
-        const remainingBrackets = selectedRoute.rates.slice(1);
-        return calculateMinimumCumulativeBracketPricing(weight, br, min, remainingBrackets);
+        return calculateMinimumCumulativeBracketPricing(weight, selectedRoute.rates);
       }
 
       case 'excess': {
-        const baseMaxWeight = selectedRoute.rates[0]?.maxWeight || 50;
-        const baseRt = selectedRoute.rates[0]?.rate || 0;
-        const excessRt = parseFloat(selectedRoute.excessRate) || parseFloat(excessRate) || 0;
-        return calculateExcessBracketPricing(weight, baseMaxWeight, baseRt, excessRt);
+        return calculateExcessBracketPricing(weight, selectedRoute.rates);
       }
 
       case 'minExcess': {
-        const baseMaxWeight = selectedRoute.rates[0]?.maxWeight || 50;
-        const br = parseFloat(baseRate) || 0;
-        const excessRt = parseFloat(selectedRoute.excessRate) || parseFloat(excessRate) || 0;
-        return calculateMinimumExcessBracketPricing(weight, baseMaxWeight, br, excessRt);
+        return calculateMinimumExcessBracketPricing(weight, selectedRoute.rates);
       }
 
       default:
         return 0;
     }
-  }, [selectedRoute, testWeight, pricingModel, baseRate, minBreakweight, excessRate, bracketInfo]);
+  }, [selectedRoute, testWeight, pricingModel, bracketInfo]);
 
   const addRow = useCallback(() => {
     const newId = Math.max(...routes.map(r => r.id), 0) + 1;
@@ -248,45 +230,11 @@ function RoutePricingTable() {
 
         {(pricingModel === 'minFixed' || pricingModel === 'minCumulative') && (
           <div className="model-params">
-            <div className="param-group">
-              <label>Base Rate (₱):</label>
-              <input
-                type="number"
-                value={baseRate}
-                onChange={(e) => setBaseRate(e.target.value)}
-              />
-            </div>
-            <div className="param-group">
-              <label>Min Break Weight (kg):</label>
-              <input
-                type="number"
-                value={minBreakweight}
-                onChange={(e) => setMinBreakweight(e.target.value)}
-              />
-            </div>
           </div>
         )}
 
         {(pricingModel === 'excess' || pricingModel === 'minExcess') && (
           <div className="model-params">
-            {pricingModel === 'minExcess' && (
-              <div className="param-group">
-                <label>Base Rate (₱):</label>
-                <input
-                  type="number"
-                  value={baseRate}
-                  onChange={(e) => setBaseRate(e.target.value)}
-                />
-              </div>
-            )}
-            <div className="param-group">
-              <label>Excess Rate (₱/kg):</label>
-              <input
-                type="number"
-                value={excessRate}
-                onChange={(e) => setExcessRate(e.target.value)}
-              />
-            </div>
           </div>
         )}
       </div>
@@ -499,27 +447,22 @@ function RoutePricingTable() {
               )}
               {pricingModel === 'minFixed' && bracketInfo && (
                 <>
-                  <p>Checking if {testWeight}kg falls within minimum range ({minBreakweight}kg minimum):</p>
-                  <p>{testWeight} {testWeight >= parseInt(minBreakweight) ? '>=' : '<'} {minBreakweight} → {testWeight >= parseInt(minBreakweight) ? `Uses base rate ${formatPrice(baseRate)}` : `Calculates as ${testWeight} × rate`}</p>
+                  <p>Weight {testWeight}kg matches bracket and calculates using rate from table</p>
                 </>
               )}
               {pricingModel === 'minCumulative' && (
                 <>
-                  <p>Base Rate: {formatPrice(baseRate)} + Cumulative for remaining weight</p>
+                  <p>Weight distributed across brackets from table</p>
                 </>
               )}
               {pricingModel === 'excess' && selectedRoute && (
                 <>
-                  <p>Base bracket: 1-{selectedRoute.rates[0]?.maxWeight}kg at {formatPrice(selectedRoute.rates[0]?.rate)}/kg</p>
-                  <p>Excess weight: {testWeight} - {selectedRoute.rates[0]?.maxWeight} = {Math.max(0, testWeight - selectedRoute.rates[0]?.maxWeight)}kg at {formatPrice(excessRate)}/kg</p>
-                  <p>Calculation: ({selectedRoute.rates[0]?.maxWeight} × {formatPrice(selectedRoute.rates[0]?.rate)}) + ({Math.max(0, testWeight - selectedRoute.rates[0]?.maxWeight)} × {formatPrice(excessRate)})</p>
+                  <p>Weight distributed across brackets from table</p>
                 </>
               )}
               {pricingModel === 'minExcess' && selectedRoute && (
                 <>
-                  <p>Base Rate: {formatPrice(baseRate)}</p>
-                  <p>Excess weight: {testWeight} - {selectedRoute.rates[0]?.maxWeight} = {Math.max(0, testWeight - selectedRoute.rates[0]?.maxWeight)}kg at {formatPrice(excessRate)}/kg</p>
-                  <p>Calculation: {formatPrice(baseRate)} + ({Math.max(0, testWeight - selectedRoute.rates[0]?.maxWeight)} × {formatPrice(excessRate)})</p>
+                  <p>Weight distributed across brackets from table</p>
                 </>
               )}
               <p className="total-calc">The Freight charge for the shipment is <strong>{formatPrice(calculatedTotal)}</strong>; additional charges are not included in this price.</p>
@@ -582,13 +525,13 @@ function RoutePricingTable() {
                   : pricingModel === 'cumulative'
                   ? `Distributed across brackets`
                   : pricingModel === 'minFixed'
-                  ? `${testWeight}kg vs min:${minBreakweight}kg, base:${formatPrice(baseRate)}`
+                  ? `${testWeight}kg from bracket table`
                   : pricingModel === 'minCumulative'
-                  ? `Base ${formatPrice(baseRate)} + remaining brackets`
+                  ? `Distributed across brackets`
                   : pricingModel === 'excess' && selectedRoute
-                  ? `(${selectedRoute.rates[0]?.maxWeight} × ${formatPrice(selectedRoute.rates[0]?.rate)}) + (${Math.max(0, testWeight - selectedRoute.rates[0]?.maxWeight)} × ${formatPrice(excessRate)})`
+                  ? `Distributed across brackets`
                   : pricingModel === 'minExcess' && selectedRoute
-                  ? `${formatPrice(baseRate)} + (${Math.max(0, testWeight - selectedRoute.rates[0]?.maxWeight)} × ${formatPrice(excessRate)})`
+                  ? `Distributed across brackets`
                   : '—'}
               </td>
             </tr>

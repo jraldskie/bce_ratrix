@@ -3,25 +3,17 @@ import { calculateMinimumCumulativeBracketPricing, formatPrice } from '../utils/
 
 /**
  * Minimum Cumulative Bracket Pricing Component
- * Formula: Base Rate + (weight2 x rate2) + (weight3 x rate3) + ...
- * Sample: 4,800 + (35 x 95) + (0 x 90) + (0 x 85) = Php 8,125.00
+ * Formula: Weight distributed across brackets from table
+ * Sample: (50 x 100) + (35 x 95) = Php 8,325.00
  */
-function MinimumCumulativeBracketPricing({ weight, baseRate, minWeight, remainingBrackets }) {
-  const total = weight ? calculateMinimumCumulativeBracketPricing(weight, baseRate, minWeight, remainingBrackets || []) : 0;
+function MinimumCumulativeBracketPricing({ weight, brackets }) {
+  const total = weight && brackets ? calculateMinimumCumulativeBracketPricing(weight, brackets) : 0;
 
-  let remaining = Math.max((weight || 0) - (minWeight || 0), 0);
+  let remaining = weight || 0;
   const breakdown = [];
 
-  // Add base rate
-  breakdown.push({
-    description: `Base Rate (${minWeight} kg)`,
-    amount: baseRate,
-    type: 'base'
-  });
-
-  // Add remaining brackets
-  if (weight && remainingBrackets) {
-    for (let bracket of remainingBrackets) {
+  if (weight && brackets) {
+    for (let bracket of brackets) {
       const bracketSize = bracket.maxWeight - bracket.minWeight + 1;
       const weightInBracket = Math.min(remaining, bracketSize);
       
@@ -40,7 +32,7 @@ function MinimumCumulativeBracketPricing({ weight, baseRate, minWeight, remainin
   return (
     <div className="pricing-model-result">
       <h3>Minimum Cumulative Bracket Pricing</h3>
-      <p className="formula">Base Rate + Cumulative weight from remaining brackets</p>
+      <p className="formula">Weight distributed across brackets from table</p>
       {weight ? (
         <div className="calculation">
           {breakdown.length > 0 && (
@@ -58,7 +50,7 @@ function MinimumCumulativeBracketPricing({ weight, baseRate, minWeight, remainin
           )}
         </div>
       ) : (
-        <p className="placeholder">Enter weight and parameters</p>
+        <p className="placeholder">Enter weight and configure brackets</p>
       )}
     </div>
   );
