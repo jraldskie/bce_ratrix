@@ -272,45 +272,60 @@ function RoutePricingTable() {
 
   return (
     <div className="route-pricing-container" id="pricing-workspace">
-      <div className="pricing-controls">
-        <div className="search-field">
-          <label htmlFor="route-search">Search Origin or Destination</label>
-          <input
-            id="route-search"
-            type="search"
-            value={tableSearch}
-            onChange={(e) => setTableSearch(e.target.value)}
-            placeholder="Search Origin or Destination"
-          />
-        </div>
+        {/* 🔥 TOP: Title + Description */}
+  <div className="pricing-header2">
+    <div className="hero-copy">
+      <h2>{activeModel?.name || 'Pricing Model Calculator'}</h2>
+      <p className="hero-description">
+        {activeModel?.scenario || 'Select a pricing model to preview the route calculation layout.'}
+      </p>
+    </div>
+  </div>
 
-        <div className="model-selector">
-          <label htmlFor="pricing-model-select">Select Pricing Model</label>
-          <select
-            id="pricing-model-select"
-            value={pricingModel}
-            onChange={(e) => setPricingModel(e.target.value)}
-          >
-            {PRICING_MODELS.map(model => (
-              <option key={model.id} value={model.id}>
-                {model.name}
-              </option>
-            ))}
-          </select>
-        </div>
+  {/* 🔥 SECOND ROW: Controls + Buttons */}
+  <div className="pricing-controls-row">
+
+    <div className="pricing-controls">
+      <div className="search-field">
+        <label htmlFor="route-search">Search Origin or Destination</label>
+        <input
+          id="route-search"
+          type="search"
+          value={tableSearch}
+          onChange={(e) => setTableSearch(e.target.value)}
+          placeholder="Search Origin or Destination"
+        />
       </div>
 
-      {/* Add Row Button */}
-      <div className="add-row-section">
-        <button className="btn-add-row" onClick={addRow}>
-          + Add Row
+      <div className="model-selector">
+        <label htmlFor="pricing-model-select">Select Pricing Model</label>
+        <select
+          id="pricing-model-select"
+          value={pricingModel}
+          onChange={(e) => setPricingModel(e.target.value)}
+        >
+          {PRICING_MODELS.map(model => (
+            <option key={model.id} value={model.id}>
+              {model.name}
+            </option>
+          ))}
+        </select>
+      </div>
+    </div>
+
+    {/* 🔥 Buttons on the right */}
+    <div className="add-row-section">
+      <button className="btn-add-row" onClick={addRow}>
+        + Add Row
+      </button>
+      {pricingModel !== 'excess' && pricingModel !== 'minExcess' && (
+        <button className="btn-breakweight" onClick={addBreakweight}>
+          + Break Weight
         </button>
-        {pricingModel !== 'excess' && pricingModel !== 'minExcess' && (
-          <button className="btn-breakweight" onClick={addBreakweight}>
-            + Break Weight
-          </button>
-        )}
-      </div>
+      )}
+    </div>
+
+</div>
 
       <div className="pricing-table-wrapper">
         <table className="pricing-table">
