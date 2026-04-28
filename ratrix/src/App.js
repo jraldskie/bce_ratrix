@@ -2,6 +2,11 @@ import { useState } from 'react';
 import './App.css';
 import RoutePricingTable from './components/RoutePricingTable';
 
+const sidebarItems = [
+  'Pricing Model',
+  'About',
+];
+
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
 
@@ -15,7 +20,6 @@ function App() {
 
   return (
     <div className="App">
-      {/* Header */}
       <header className="app-header">
         <div className="header-content">
           <button className="menu-toggle" onClick={toggleMenu} aria-label="Toggle menu">
@@ -25,29 +29,38 @@ function App() {
               <span></span>
             </span>
           </button>
-          <h1 className="app-title">Ratrix Calculator</h1>
+          <div className="brand-lockup">
+            <div className="brand-copy">
+              <span className="brand-eyebrow">Boss Cargo Express</span>
+              <h1 className="app-title">Ratrix Calculator</h1>
+            </div>
+          </div>
         </div>
       </header>
 
-      {/* Sidebar Menu */}
-      <nav className={`sidebar-menu ${menuOpen ? 'open' : ''}`}>
+      <nav className={`sidebar-menu ${menuOpen ? 'open' : ''}`} aria-label="Pricing models">
         <div className="menu-header">
           <h2>Menu</h2>
-          <button className="close-menu" onClick={closeMenu}>×</button>
+          <button className="close-menu" onClick={closeMenu} aria-label="Close menu">×</button>
         </div>
         <ul className="menu-list">
-          <li><a href="#pricing">Pricing Model</a></li>
-          <li><a href="#about">About</a></li>
+          {sidebarItems.map((item) => (
+            <li key={item}>
+              <a href="#pricing-workspace">{item}</a>
+            </li>
+          ))}
         </ul>
       </nav>
 
-      {/* Overlay */}
       {menuOpen && <div className="menu-overlay" onClick={closeMenu}></div>}
 
-      {/* Main Content */}
       <main className="main-content">
         <RoutePricingTable />
       </main>
+
+      <footer className="app-footer">
+        Boss Cargo Express - Ratrix Calculator © 2026
+      </footer>
     </div>
   );
 }

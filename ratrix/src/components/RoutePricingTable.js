@@ -17,55 +17,56 @@ const PRICING_MODELS = [
     id: 'fixed',
     name: 'Fixed Bracket Pricing',
     formula: 'Actual Weight × Bracket Rate',
-    scenario: 'Single fixed rate for the entire weight. Find the bracket your weight falls into and multiply by that rate.',
+    scenario: 'Predefined price brackets where each tier has a fixed rate per unit.',
     example: 'Example: 85kg in 51-100 bracket @ ₱90/kg = 85 × 90 = ₱7,650',
   },
   {
     id: 'flat',
     name: 'Flat Bracket Pricing',
     formula: 'Fixed rate if weight within bracket range',
-    scenario: 'Flat charge regardless of actual weight if it falls within a bracket range.',
+    scenario: 'A fixed rate applies to a range or bracket, regardless of exact quantity or weight.',
     example: 'Example: 75kg in 51-100 bracket @ ₱5,000 flat = ₱5,000 (regardless of weight)',
   },
   {
     id: 'cumulative',
     name: 'Cumulative Bracket Pricing',
     formula: '(weight × bracket1) + (weight × bracket2) + ...',
-    scenario: 'Weight distributed progressively across brackets. First 50kg at bracket 1 rate, next 50kg at bracket 2 rate, etc.',
+    scenario: 'Each bracket has its own rate and is applied only to the portion within that bracket.',
     example: 'Example: 85kg = (50 × ₱100) + (35 × ₱95) = ₱5,000 + ₱3,325 = ₱8,325',
   },
   {
     id: 'minFixed',
     name: 'Minimum Fixed Bracket Pricing',
     formula: 'Weight × Rate from table',
-    scenario: 'Minimum charge per bracket. Pay the base rate regardless of actual weight, then apply per-kilo rate.',
+    scenario: 'Pricing strategy that applies minimum rate for specific bracket, but when exceeding other computations apply.',
     example: 'Example: 85kg in 51-100 bracket = ₱100 (minimum base) + (35kg × ₱95) = ₱3,425',
   },
   {
     id: 'minCumulative',
     name: 'Minimum Cumulative Bracket Pricing',
     formula: 'Weight distributed across brackets',
-    scenario: 'Minimum base charge for first bracket, then distribute remaining weight across subsequent brackets.',
+    scenario: 'Cumulative pricing with minimum rate for specific bracket.',
     example: 'Example: 85kg = ₱100 (base) + (50 × ₱95) + (35 × ₱90) = ₱8,400',
   },
   {
     id: 'excess',
     name: 'Excess Bracket Pricing',
     formula: '(base weight × base rate) + (excess weight × excess rate)',
-    scenario: 'Base weight charged at base rate, excess weight charged at lower excess rate.',
+    scenario: 'Excess (above the bracket) is charged separately at an excess rate.',
     example: 'Example: 85kg = (50 × ₱100) + (35 × ₱95) = ₱5,000 + ₱3,325 = ₱8,325',
   },
   {
     id: 'minExcess',
     name: 'Minimum Excess Bracket Pricing',
     formula: 'base rate (minimum) + (excess weight × excess rate)',
-    scenario: 'Minimum base charge plus excess weight at excess rate.',
+    scenario: 'Excess bracket pricing with minimum rate for base weight, and charged separately the excess.',
     example: 'Example: 85kg = ₱100 (minimum) + (35 × ₱95) = ₱100 + ₱3,325 = ₱3,425',
   },
 ];
 
 function RoutePricingTable() {
   const [pricingModel, setPricingModel] = useState('fixed');
+  const [tableSearch, setTableSearch] = useState('');
   const [routes, setRoutes] = useState([
     {
       id: 1,
@@ -99,6 +100,19 @@ function RoutePricingTable() {
       loc.toLowerCase().includes(destSearch.toLowerCase())
     );
   }, [destSearch]);
+
+  const visibleRoutes = useMemo(() => {
+    const query = tableSearch.trim().toLowerCase();
+    if (!query) {
+      return routes;
+    }
+
+    return routes.filter((route) => {
+      const origin = (route.origin || '').toLowerCase();
+      const destination = (route.destination || '').toLowerCase();
+      return origin.includes(query) || destination.includes(query);
+    });
+  }, [routes, tableSearch]);
 
   const selectedRoute = useMemo(
     () => routes.find(r => r.id === selectedRouteId),
@@ -152,6 +166,11 @@ function RoutePricingTable() {
         return 0;
     }
   }, [selectedRoute, testWeight, pricingModel, bracketInfo]);
+
+  const activeModel = useMemo(
+    () => PRICING_MODELS.find(model => model.id === pricingModel),
+    [pricingModel]
+  );
 
   const addRow = useCallback(() => {
     const newId = Math.max(...routes.map(r => r.id), 0) + 1;
@@ -232,35 +251,45 @@ function RoutePricingTable() {
   }, [routes]);
 
   return (
-    <div className="route-pricing-container">
-      {/* Header */}
-      <div className="pricing-header">
-        <div className="header-top">
-          <h1>Pricing Model Calculator</h1>
+    <div className="route-pricing-container" id="pricing-workspace">
+      <section className="pricing-hero">
+        <div className="hero-copy">
+          <p className="hero-kicker">Pricing model workspace</p>
+          <h2>{activeModel?.name || 'Pricing Model Calculator'}</h2>
+          <p className="hero-description">
+            {activeModel?.scenario || 'Select a pricing model to preview the route calculation layout.'}
+          </p>
         </div>
+      </section>
+
+      <div className="pricing-controls">
+        <div className="search-field">
+          <label htmlFor="route-search">Search Origin or Destination</label>
+          <input
+            id="route-search"
+            type="search"
+            value={tableSearch}
+            onChange={(e) => setTableSearch(e.target.value)}
+            placeholder="Search Origin or Destination"
+          />
+        </div>
+
         <div className="model-selector">
-            <label>Select Pricing Model:</label>
-            <select value={pricingModel} onChange={(e) => setPricingModel(e.target.value)}>
-              {PRICING_MODELS.map(model => (
-                <option key={model.id} value={model.id}>
-                  {model.name}
-                </option>
-              ))}
-            </select>
+          <label htmlFor="pricing-model-select">Select Pricing Model</label>
+          <select
+            id="pricing-model-select"
+            value={pricingModel}
+            onChange={(e) => setPricingModel(e.target.value)}
+          >
+            {PRICING_MODELS.map(model => (
+              <option key={model.id} value={model.id}>
+                {model.name}
+              </option>
+            ))}
+          </select>
         </div>
-
-        {(pricingModel === 'minFixed' || pricingModel === 'minCumulative') && (
-          <div className="model-params">
-          </div>
-        )}
-
-        {(pricingModel === 'excess' || pricingModel === 'minExcess') && (
-          <div className="model-params">
-          </div>
-        )}
       </div>
 
-      {/* Main Pricing Table */}
       <div className="pricing-table-wrapper">
         <table className="pricing-table">
           <thead>
@@ -315,7 +344,7 @@ function RoutePricingTable() {
                   ))}
                   <th className="th-breakweight">
                     <button className="btn-breakweight" onClick={addBreakweight}>
-                      + Break weight
+                      + Break Weight
                     </button>
                   </th>
                 </>
@@ -323,7 +352,7 @@ function RoutePricingTable() {
             </tr>
           </thead>
           <tbody>
-            {routes.map((route) => (
+            {visibleRoutes.length > 0 ? visibleRoutes.map((route) => (
               <tr key={route.id} className="route-row">
                 <td className="td-origin">
                   <div className="location-dropdown">
@@ -438,7 +467,13 @@ function RoutePricingTable() {
                   </button>
                 </td>
               </tr>
-            ))}
+            )) : (
+              <tr className="empty-row">
+                <td colSpan={pricingModel === 'excess' || pricingModel === 'minExcess' ? 6 : 7}>
+                  No routes match your search.
+                </td>
+              </tr>
+            )}
           </tbody>
         </table>
       </div>
@@ -450,196 +485,197 @@ function RoutePricingTable() {
         </button>
       </div>
 
-      {/* Test Input Section */}
-      <div className="test-section">
-        <div className="test-controls">
-          <div className="control-group">
-            <label>Select Route:</label>
-            <select
-              value={selectedRouteId}
-              onChange={(e) => setSelectedRouteId(parseInt(e.target.value))}
-              className="route-selector"
-            >
-              {routes.map(route => (
-                <option key={route.id} value={route.id}>
-                  {route.origin} → {route.destination}
-                </option>
-              ))}
-            </select>
+      <div className="workspace-grid">
+        <section className="scenario-section">
+          <div className="section-head">
+            <h3>Scenario</h3>
           </div>
-          <div className="control-group">
-            <label>Test Weight (kg):</label>
-            <input
-              type="number"
-              value={testWeight}
-              onChange={(e) => setTestWeight(e.target.value)}
-              placeholder="Enter weight"
-              className="weight-input"
-            />
+          <div className="test-section">
+            <div className="test-controls">
+              <div className="control-group">
+                <label>Select Route:</label>
+                <select
+                  value={selectedRouteId}
+                  onChange={(e) => setSelectedRouteId(parseInt(e.target.value))}
+                  className="route-selector"
+                >
+                  {routes.map(route => (
+                    <option key={route.id} value={route.id}>
+                      {route.origin} → {route.destination}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="control-group">
+                <label>Test Weight (kg):</label>
+                <input
+                  type="number"
+                  value={testWeight}
+                  onChange={(e) => setTestWeight(e.target.value)}
+                  placeholder="Enter weight"
+                  className="weight-input"
+                />
+                <div className="scenario-content">
+                  {selectedRoute && testWeight ? (
+                    <>
+                      <p>Client shipped {testWeight} kilos of cargo using {activeModel?.name}.</p>
+                      {pricingModel === 'fixed' && bracketInfo && (
+                        <>
+                          <p>Client's cargo falls in the {bracketInfo.bracket.minWeight}-{bracketInfo.bracket.maxWeight}kg bracket with a price of {formatPrice(bracketInfo.bracket.rate)} per kilo.</p>
+                          <p>Calculation: {testWeight} × {formatPrice(bracketInfo.bracket.rate)}</p>
+                        </>
+                      )}
+                      {pricingModel === 'flat' && bracketInfo && (
+                        <>
+                          <p>Client's cargo falls in the {bracketInfo.bracket.minWeight}-{bracketInfo.bracket.maxWeight}kg bracket with a fixed rate of {formatPrice(bracketInfo.bracket.rate)}.</p>
+                        </>
+                      )}
+                      {pricingModel === 'cumulative' && (
+                        <>
+                          <p>Weight is distributed across multiple brackets and summed:</p>
+                          <p>{selectedRoute.rates.map(r => `(${r.minWeight}-${r.maxWeight}: ${formatPrice(r.rate)})`).join(' + ')}</p>
+                        </>
+                      )}
+                      {pricingModel === 'minFixed' && bracketInfo && (
+                        <>
+                          <p>Weight {testWeight}kg matches bracket and calculates using rate from table</p>
+                        </>
+                      )}
+                      {pricingModel === 'minCumulative' && (
+                        <>
+                          <p>Weight distributed across brackets from table</p>
+                        </>
+                      )}
+                      {pricingModel === 'excess' && selectedRoute && (
+                        <>
+                          <p>Weight distributed across brackets from table</p>
+                        </>
+                      )}
+                      {pricingModel === 'minExcess' && selectedRoute && (
+                        <>
+                          <p>Weight distributed across brackets from table</p>
+                        </>
+                      )}
+                      <p className="total-calc">The Freight charge for the shipment is <strong>{formatPrice(calculatedTotal)}</strong>; additional charges are not included in this price.</p>
+                    </>
+                  ) : (
+                    <p>Select a route and enter a weight to see the scenario calculation</p>
+                  )}
+                </div>
+              </div>
+            </div>
           </div>
-        </div>
-      </div>
+        </section>
 
-      {/* Scenario Section */}
-      <div className="scenario-section">
-        <div className="scenario-header">
-          <strong>Scenario:</strong>
-        </div>
-        <div className="scenario-content">
-          {selectedRoute && testWeight ? (
-            <>
-              <p>Client shipped {testWeight} kilos of cargo using {PRICING_MODELS.find(m => m.id === pricingModel)?.name}.</p>
-              {pricingModel === 'fixed' && bracketInfo && (
-                <>
-                  <p>Client's cargo falls in the {bracketInfo.bracket.minWeight}-{bracketInfo.bracket.maxWeight}kg bracket with a price of {formatPrice(bracketInfo.bracket.rate)} per kilo.</p>
-                  <p>Calculation: {testWeight} × {formatPrice(bracketInfo.bracket.rate)}</p>
-                </>
-              )}
-              {pricingModel === 'flat' && bracketInfo && (
-                <>
-                  <p>Client's cargo falls in the {bracketInfo.bracket.minWeight}-{bracketInfo.bracket.maxWeight}kg bracket with a fixed rate of {formatPrice(bracketInfo.bracket.rate)}.</p>
-                </>
-              )}
-              {pricingModel === 'cumulative' && (
-                <>
-                  <p>Weight is distributed across multiple brackets and summed:</p>
-                  <p>{selectedRoute.rates.map(r => `(${r.minWeight}-${r.maxWeight}: ${formatPrice(r.rate)})`).join(' + ')}</p>
-                </>
-              )}
-              {pricingModel === 'minFixed' && bracketInfo && (
-                <>
-                  <p>Weight {testWeight}kg matches bracket and calculates using rate from table</p>
-                </>
-              )}
-              {pricingModel === 'minCumulative' && (
-                <>
-                  <p>Weight distributed across brackets from table</p>
-                </>
-              )}
-              {pricingModel === 'excess' && selectedRoute && (
-                <>
-                  <p>Weight distributed across brackets from table</p>
-                </>
-              )}
-              {pricingModel === 'minExcess' && selectedRoute && (
-                <>
-                  <p>Weight distributed across brackets from table</p>
-                </>
-              )}
-              <p className="total-calc">The Freight charge for the shipment is <strong>{formatPrice(calculatedTotal)}</strong>; additional charges are not included in this price.</p>
-            </>
-          ) : (
-            <p>Select a route and enter a weight to see the scenario calculation</p>
-          )}
-        </div>
-      </div>
+        <section className="formula-section">
+          <div className="section-head">
+            <h3>Model Summary</h3>
+          </div>
+          <table className="formula-table">
+            <tbody>
+              <tr>
+                <td className="label">Model:</td>
+                <td className="value">{activeModel?.name}</td>
+              </tr>
+              <tr>
+                <td className="label">Formula:</td>
+                <td className="value">{activeModel?.formula}</td>
+              </tr>
+              <tr>
+                <td className="label">Sample:</td>
+                <td className="value">
+                  {(() => {
+                    const weight = parseFloat(testWeight) || 0;
 
-      {/* Formula Section */}
-      <div className="formula-section">
-        <table className="formula-table">
-          <tbody>
-            <tr>
-              <td className="label">Model:</td>
-              <td className="value">{PRICING_MODELS.find(m => m.id === pricingModel)?.name}</td>
-            </tr>
-            <tr>
-              <td className="label">Formula:</td>
-              <td className="value">{PRICING_MODELS.find(m => m.id === pricingModel)?.formula}</td>
-            </tr>
-            <tr>
-              <td className="label">Sample:</td>
-              <td className="value">
-                {(() => {
-                  const weight = parseFloat(testWeight) || 0;
-                  
-                  if (!selectedRoute || weight <= 0) {
-                    return '—';
-                  }
+                    if (!selectedRoute || weight <= 0) {
+                      return '—';
+                    }
 
-                  switch (pricingModel) {
-                    case 'fixed':
-                      return bracketInfo 
-                        ? `${testWeight} × ${formatPrice(bracketInfo.bracket.rate)}`
-                        : '—';
+                    switch (pricingModel) {
+                      case 'fixed':
+                        return bracketInfo
+                          ? `${testWeight} × ${formatPrice(bracketInfo.bracket.rate)}`
+                          : '—';
 
-                    case 'flat':
-                      return bracketInfo
-                        ? `Flat rate for ${testWeight}kg in ${bracketInfo.bracket.minWeight}-${bracketInfo.bracket.maxWeight} range`
-                        : '—';
+                      case 'flat':
+                        return bracketInfo
+                          ? `Flat rate for ${testWeight}kg in ${bracketInfo.bracket.minWeight}-${bracketInfo.bracket.maxWeight} range`
+                          : '—';
 
-                    case 'cumulative': {
-                      let remaining = weight;
-                      let calc = [];
-                      for (let bracket of selectedRoute.rates) {
-                        const bracketSize = bracket.maxWeight - bracket.minWeight + 1;
-                        const weightInBracket = Math.min(remaining, bracketSize);
-                        if (weightInBracket > 0) {
-                          calc.push(`(${weightInBracket} × ${formatPrice(bracket.rate)})`);
+                      case 'cumulative': {
+                        let remaining = weight;
+                        let calc = [];
+                        for (let bracket of selectedRoute.rates) {
+                          const bracketSize = bracket.maxWeight - bracket.minWeight + 1;
+                          const weightInBracket = Math.min(remaining, bracketSize);
+                          if (weightInBracket > 0) {
+                            calc.push(`(${weightInBracket} × ${formatPrice(bracket.rate)})`);
+                            remaining -= weightInBracket;
+                          }
+                          if (remaining <= 0) break;
+                        }
+                        return calc.join(' + ');
+                      }
+
+                      case 'excess': {
+                        const baseBracket = selectedRoute.rates[0];
+                        const baseWeight = baseBracket.maxWeight;
+                        const baseRate = baseBracket.rate;
+                        const excessRate = selectedRoute.excessRate;
+                        const excessWeight = Math.max(0, weight - baseWeight);
+                        return excessWeight > 0
+                          ? `(${baseWeight} × ${formatPrice(baseRate)}) + (${excessWeight} × ${formatPrice(excessRate)})`
+                          : `(${baseWeight} × ${formatPrice(baseRate)})`;
+                      }
+
+                      case 'minFixed':
+                        return bracketInfo
+                          ? `Minimum rate for ${weight}kg in bracket`
+                          : '—';
+
+                      case 'minCumulative': {
+                        let remaining = weight;
+                        let calc = [];
+                        for (let i = 0; i < selectedRoute.rates.length; i++) {
+                          const bracket = selectedRoute.rates[i];
+                          if (remaining <= 0) break;
+                          const bracketSize = bracket.maxWeight - bracket.minWeight + 1;
+                          const weightInBracket = Math.min(remaining, bracketSize);
+
+                          if (i === 0) {
+                            calc.push(`${formatPrice(bracket.rate)} (base)`);
+                          } else if (weightInBracket > 0) {
+                            calc.push(`(${weightInBracket} × ${formatPrice(bracket.rate)})`);
+                          }
                           remaining -= weightInBracket;
                         }
-                        if (remaining <= 0) break;
+                        return calc.join(' + ');
                       }
-                      return calc.join(' + ');
-                    }
 
-                    case 'excess': {
-                      const baseBracket = selectedRoute.rates[0];
-                      const baseWeight = baseBracket.maxWeight;
-                      const baseRate = baseBracket.rate;
-                      const excessRate = selectedRoute.excessRate;
-                      const excessWeight = Math.max(0, weight - baseWeight);
-                      return excessWeight > 0
-                        ? `(${baseWeight} × ${formatPrice(baseRate)}) + (${excessWeight} × ${formatPrice(excessRate)})`
-                        : `(${baseWeight} × ${formatPrice(baseRate)})`;
-                    }
-
-                    case 'minFixed':
-                      return bracketInfo 
-                        ? `Minimum rate for ${weight}kg in bracket`
-                        : '—';
-
-                    case 'minCumulative': {
-                      let remaining = weight;
-                      let calc = [];
-                      for (let i = 0; i < selectedRoute.rates.length; i++) {
-                        const bracket = selectedRoute.rates[i];
-                        if (remaining <= 0) break;
-                        const bracketSize = bracket.maxWeight - bracket.minWeight + 1;
-                        const weightInBracket = Math.min(remaining, bracketSize);
-                        
-                        if (i === 0) {
-                          calc.push(`${formatPrice(bracket.rate)} (base)`);
-                        } else if (weightInBracket > 0) {
-                          calc.push(`(${weightInBracket} × ${formatPrice(bracket.rate)})`);
-                        }
-                        remaining -= weightInBracket;
+                      case 'minExcess': {
+                        const baseBracket = selectedRoute.rates[0];
+                        const baseRate = baseBracket.rate;
+                        const excessRate = selectedRoute.excessRate;
+                        const baseWeight = baseBracket.maxWeight;
+                        const excessWeight = Math.max(0, weight - baseWeight);
+                        return excessWeight > 0
+                          ? `${formatPrice(baseRate)} (min) + (${excessWeight} × ${formatPrice(excessRate)})`
+                          : `${formatPrice(baseRate)} (min)`;
                       }
-                      return calc.join(' + ');
-                    }
 
-                    case 'minExcess': {
-                      const baseBracket = selectedRoute.rates[0];
-                      const baseRate = baseBracket.rate;
-                      const excessRate = selectedRoute.excessRate;
-                      const baseWeight = baseBracket.maxWeight;
-                      const excessWeight = Math.max(0, weight - baseWeight);
-                      return excessWeight > 0
-                        ? `${formatPrice(baseRate)} (min) + (${excessWeight} × ${formatPrice(excessRate)})`
-                        : `${formatPrice(baseRate)} (min)`;
+                      default:
+                        return '—';
                     }
-
-                    default:
-                      return '—';
-                  }
-                })()}
-              </td>
-            </tr>
-            <tr className="total-row">
-              <td className="label">Total:</td>
-              <td className="value total">{formatPrice(calculatedTotal)}</td>
-            </tr>
-          </tbody>
-        </table>
+                  })()}
+                </td>
+              </tr>
+              <tr className="total-row">
+                <td className="label">Total:</td>
+                <td className="value total">{formatPrice(calculatedTotal)}</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
       </div>
     </div>
   );
