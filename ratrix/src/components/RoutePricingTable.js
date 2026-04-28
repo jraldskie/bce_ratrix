@@ -64,6 +64,17 @@ const PRICING_MODELS = [
   },
 ];
 
+const DEFAULT_FIXED_RATES = [
+  { minWeight: 1, maxWeight: 0, rate: '' },
+];
+
+const DEFAULT_MULTI_BRACKET_RATES = [
+  { minWeight: 1, maxWeight: 50, rate: '' },
+  { minWeight: 51, maxWeight: 100, rate: '' },
+  { minWeight: 101, maxWeight: 150, rate: '' },
+  { minWeight: 151, maxWeight: 500, rate: '' },
+];
+
 function RoutePricingTable() {
   const [pricingModel, setPricingModel] = useState('fixed');
   const [tableSearch, setTableSearch] = useState('');
@@ -73,12 +84,7 @@ function RoutePricingTable() {
       origin: '',
       destination: '',
       excessRate: '',
-      rates: [
-        { minWeight: 1, maxWeight: 50, rate: '' },
-        { minWeight: 51, maxWeight: 100, rate: '' },
-        { minWeight: 101, maxWeight: 150, rate: '' },
-        { minWeight: 151, maxWeight: 500, rate: '' },
-      ],
+      rates: DEFAULT_FIXED_RATES.map((rate) => ({ ...rate })),
     },
   ]);
 
@@ -193,23 +199,24 @@ function RoutePricingTable() {
 
   const addRow = useCallback(() => {
     const newId = Math.max(...routes.map(r => r.id), 0) + 1;
-    const defaultRates = [
-      { minWeight: 1, maxWeight: 50, rate: '' },
-      { minWeight: 51, maxWeight: 100, rate: '' },
-      { minWeight: 101, maxWeight: 150, rate: '' },
-      { minWeight: 151, maxWeight: 500, rate: '' },
-    ];
+    const sourceRates = routes[0]?.rates?.length
+      ? routes[0].rates
+      : (pricingModel === 'fixed' ? DEFAULT_FIXED_RATES : DEFAULT_MULTI_BRACKET_RATES);
+
     const newRoute = {
       id: newId,
       origin: '',
       destination: '',
-      excessRate: '',
-      rates: routes[0]?.rates.length ? routes[0].rates.map(r => ({ ...r })) : defaultRates,
+      // default new rows to 0 for excessRate
+      excessRate: 0,
+      // copy bracket ranges but reset the rate value to 0
+      rates: sourceRates.map(r => ({ ...r, rate: 0 })),
     };
+
     setRoutes([...routes, newRoute]);
     setSelectedRouteId(newId);
     setCurrentPage(Math.ceil((routes.length + 1) / rowsPerPage));
-  }, [routes, rowsPerPage]);
+  }, [routes, rowsPerPage, pricingModel]);
 
   const deleteRow = useCallback((id) => {
     if (routes.length > 1) {
@@ -244,7 +251,7 @@ function RoutePricingTable() {
     setRoutes(routes.map(route => {
       const lastRate = route.rates[route.rates.length - 1];
       const newMinWeight = lastRate.maxWeight + 1;
-      const newMaxWeight = newMinWeight + 99;
+      const newMaxWeight = 0; // Open-ended, user can set later
       return {
         ...route,
         rates: [
@@ -262,10 +269,21 @@ function RoutePricingTable() {
   const updateBracket = useCallback((rateIndex, field, value) => {
     setRoutes(routes.map(route => {
       const newRates = [...route.rates];
+      const newValue = parseInt(value) || 0;
+      
       newRates[rateIndex] = {
         ...newRates[rateIndex],
-        [field]: parseInt(value) || 0,
+        [field]: newValue,
       };
+      
+      // If maxWeight is changed, cascade to next bracket's minWeight
+      if (field === 'maxWeight' && rateIndex < newRates.length - 1) {
+        newRates[rateIndex + 1] = {
+          ...newRates[rateIndex + 1],
+          minWeight: newValue + 1,
+        };
+      }
+      
       return { ...route, rates: newRates };
     }));
   }, [routes]);
@@ -320,7 +338,7 @@ function RoutePricingTable() {
       </button>
       {pricingModel !== 'excess' && pricingModel !== 'minExcess' && (
         <button className="btn-breakweight" onClick={addBreakweight}>
-          + Break Weight
+          + Add Column
         </button>
       )}
     </div>
@@ -420,18 +438,20 @@ function RoutePricingTable() {
                       <input
                         type="number"
                         step="0.01"
-                        value={route.rates[0]?.rate || ''}
+                        value={route.rates[0]?.rate || 0}
                         onChange={(e) => updateRate(route.id, 0, 'rate', e.target.value)}
                         className="rate-cell"
+                        placeholder="0"
                       />
                     </td>
                     <td className="td-rate">
                       <input
                         type="number"
                         step="0.01"
-                        value={route.excessRate || ''}
+                        value={route.excessRate || 0}
                         onChange={(e) => updateRoute(route.id, 'excessRate', e.target.value)}
                         className="rate-cell"
+                        placeholder="0"
                       />
                     </td>
                   </>
@@ -442,9 +462,10 @@ function RoutePricingTable() {
                         <input
                           type="number"
                           step="0.01"
-                          value={rate.rate}
+                          value={rate.rate || 0}
                           onChange={(e) => updateRate(route.id, rateIdx, 'rate', e.target.value)}
                           className="rate-cell"
+                         placeholder="0"
                         />
                       </td>
                     ))}
