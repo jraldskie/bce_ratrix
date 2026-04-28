@@ -3,37 +3,41 @@ import { calculateMinimumExcessBracketPricing, formatPrice } from '../utils/calc
 
 /**
  * Minimum Excess Bracket Pricing Component
- * Formula: Weight distributed across brackets from table
- * (weight in bracket1 x rate1) + (weight in bracket2 x rate2) + ...
+ * Formula: base rate (minimum) + (excess weight x excess rate)
  */
-function MinimumExcessBracketPricing({ weight, brackets }) {
-  const total = weight && brackets ? calculateMinimumExcessBracketPricing(weight, brackets) : 0;
-
-  let remaining = weight || 0;
+function MinimumExcessBracketPricing({ weight, brackets, excessRate = 0 }) {
+  const total = weight && brackets ? calculateMinimumExcessBracketPricing(weight, brackets, excessRate) : 0;
   const breakdown = [];
 
-  if (weight && brackets) {
-    for (let bracket of brackets) {
-      const bracketSize = bracket.maxWeight - bracket.minWeight + 1;
-      const weightInBracket = Math.min(remaining, bracketSize);
-      
-      if (weightInBracket > 0) {
-        breakdown.push({
-          weight: weightInBracket,
-          rate: bracket.rate,
-          subtotal: weightInBracket * bracket.rate,
-          bracket: `${bracket.minWeight}-${bracket.maxWeight}`
-        });
-        remaining -= weightInBracket;
-      }
-      if (remaining <= 0) break;
+  if (weight && brackets && brackets.length >= 1) {
+    const baseBracket = brackets[0];
+    const baseWeight = baseBracket.maxWeight;
+    const baseRate = baseBracket.rate;
+    const excessWeightVal = Math.max(0, weight - baseWeight);
+
+    // Base charge (minimum)
+    breakdown.push({
+      label: 'Base (Minimum)',
+      weight: baseWeight,
+      rate: baseRate,
+      subtotal: baseRate
+    });
+
+    // Excess charge
+    if (excessWeightVal > 0) {
+      breakdown.push({
+        label: 'Excess',
+        weight: excessWeightVal,
+        rate: excessRate,
+        subtotal: excessWeightVal * excessRate
+      });
     }
   }
 
   return (
     <div className="pricing-model-result">
       <h3>Minimum Excess Bracket Pricing</h3>
-      <p className="formula">Weight distributed across brackets from table</p>
+      <p className="formula">base rate (minimum) + (excess weight × excess rate)</p>
       {weight ? (
         <div className="calculation">
           {breakdown.length > 0 && (
@@ -42,7 +46,7 @@ function MinimumExcessBracketPricing({ weight, brackets }) {
               <div className="breakdown">
                 {breakdown.map((item, idx) => (
                   <p key={idx} className="breakdown-item">
-                    ({item.weight} × {formatPrice(item.rate)}) = {formatPrice(item.subtotal)}
+                    {item.label}: {formatPrice(item.subtotal)}
                   </p>
                 ))}
               </div>

@@ -108,66 +108,56 @@ export const calculateMinimumCumulativeBracketPricing = (weight, brackets) => {
 };
 
 /**
- * Excess Bracket Pricing: Weight distributed across brackets from table
- * (weight in bracket1 x rate1) + (weight in bracket2 x rate2) + ...
- * @param {number} weight - Actual weight
- * @param {Array} brackets - Array of {minWeight, maxWeight, rate}
+ * Excess Bracket Pricing: Base weight at base rate + excess weight at excess rate
+ * Formula: (base weight x base rate) + (excess weight x excess rate)
+ * Example: (50 x 100) + (35 x 95) = 8,325
+ * @param {number} weight - Total actual weight
+ * @param {Array} brackets - Array of {minWeight, maxWeight, rate}. First bracket defines base weight.
+ * @param {number} excessRate - Rate for weight exceeding the base bracket
  * @returns {number} Total price
  */
-export const calculateExcessBracketPricing = (weight, brackets) => {
+export const calculateExcessBracketPricing = (weight, brackets, excessRate = 0) => {
   if (!brackets || brackets.length === 0) return 0;
   
-  let remaining = weight;
-  let total = 0;
+  // First bracket defines the base weight and base rate
+  const baseBracket = brackets[0];
+  const baseWeight = baseBracket.maxWeight;
+  const baseRate = baseBracket.rate;
   
-  for (let bracket of brackets) {
-    const bracketSize = bracket.maxWeight - bracket.minWeight + 1;
-    const weightInBracket = Math.min(remaining, bracketSize);
-    
-    if (weightInBracket > 0) {
-      total += weightInBracket * bracket.rate;
-      remaining -= weightInBracket;
-    }
-    
-    if (remaining <= 0) break;
-  }
+  // Calculate base charge
+  const baseCharge = baseWeight * baseRate;
   
-  return total;
+  // Calculate excess weight and charge
+  const excessWeight = Math.max(0, weight - baseWeight);
+  const excessCharge = excessWeight * excessRate;
+  
+  return baseCharge + excessCharge;
 };
 
 /**
- * Minimum Excess Bracket Pricing: Base rate for first bracket + excess weight distribution
+ * Minimum Excess Bracket Pricing: Base rate (minimum) + excess weight at excess rate
+ * Formula: base rate + (excess weight x excess rate)
  * @param {number} weight - Actual weight
- * @param {Array} brackets - Array of {minWeight, maxWeight, baseRate, rate}
+ * @param {Array} brackets - Array of {minWeight, maxWeight, rate}. First bracket defines base.
+ * @param {number} excessRate - Rate for weight exceeding the base bracket
  * @returns {number} Total price
  */
-export const calculateMinimumExcessBracketPricing = (weight, brackets) => {
+export const calculateMinimumExcessBracketPricing = (weight, brackets, excessRate = 0) => {
   if (!brackets || brackets.length === 0) return 0;
   
-  let remaining = weight;
-  let total = 0;
+  // First bracket defines the base weight and base rate (minimum charge)
+  const baseBracket = brackets[0];
+  const baseWeight = baseBracket.maxWeight;
+  const baseRate = baseBracket.rate;
   
-  for (let i = 0; i < brackets.length; i++) {
-    const bracket = brackets[i];
-    if (remaining <= 0) break;
-    
-    const bracketSize = bracket.maxWeight - bracket.minWeight + 1;
-    const weightInBracket = Math.min(remaining, bracketSize);
-    
-    if (i === 0) {
-      // First bracket: use baseRate (minimum charge)
-      total += bracket.baseRate || bracket.rate;
-    } else {
-      // Other brackets: use per-kilo rate
-      if (weightInBracket > 0) {
-        total += weightInBracket * bracket.rate;
-      }
-    }
-    
-    remaining -= weightInBracket;
-  }
+  // Minimum charge for base bracket
+  const baseCharge = baseRate;
   
-  return total;
+  // Calculate excess weight and charge
+  const excessWeight = Math.max(0, weight - baseWeight);
+  const excessCharge = excessWeight * excessRate;
+  
+  return baseCharge + excessCharge;
 };
 
 /**

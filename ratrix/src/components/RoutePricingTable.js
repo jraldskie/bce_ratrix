@@ -17,36 +17,50 @@ const PRICING_MODELS = [
     id: 'fixed',
     name: 'Fixed Bracket Pricing',
     formula: 'Actual Weight × Bracket Rate',
+    scenario: 'Single fixed rate for the entire weight. Find the bracket your weight falls into and multiply by that rate.',
+    example: 'Example: 85kg in 51-100 bracket @ ₱90/kg = 85 × 90 = ₱7,650',
   },
   {
     id: 'flat',
     name: 'Flat Bracket Pricing',
     formula: 'Fixed rate if weight within bracket range',
+    scenario: 'Flat charge regardless of actual weight if it falls within a bracket range.',
+    example: 'Example: 75kg in 51-100 bracket @ ₱5,000 flat = ₱5,000 (regardless of weight)',
   },
   {
     id: 'cumulative',
     name: 'Cumulative Bracket Pricing',
     formula: '(weight × bracket1) + (weight × bracket2) + ...',
+    scenario: 'Weight distributed progressively across brackets. First 50kg at bracket 1 rate, next 50kg at bracket 2 rate, etc.',
+    example: 'Example: 85kg = (50 × ₱100) + (35 × ₱95) = ₱5,000 + ₱3,325 = ₱8,325',
   },
   {
     id: 'minFixed',
     name: 'Minimum Fixed Bracket Pricing',
     formula: 'Weight × Rate from table',
+    scenario: 'Minimum charge per bracket. Pay the base rate regardless of actual weight, then apply per-kilo rate.',
+    example: 'Example: 85kg in 51-100 bracket = ₱100 (minimum base) + (35kg × ₱95) = ₱3,425',
   },
   {
     id: 'minCumulative',
     name: 'Minimum Cumulative Bracket Pricing',
     formula: 'Weight distributed across brackets',
+    scenario: 'Minimum base charge for first bracket, then distribute remaining weight across subsequent brackets.',
+    example: 'Example: 85kg = ₱100 (base) + (50 × ₱95) + (35 × ₱90) = ₱8,400',
   },
   {
     id: 'excess',
     name: 'Excess Bracket Pricing',
-    formula: 'Weight distributed across brackets',
+    formula: '(base weight × base rate) + (excess weight × excess rate)',
+    scenario: 'Base weight charged at base rate, excess weight charged at lower excess rate.',
+    example: 'Example: 85kg = (50 × ₱100) + (35 × ₱95) = ₱5,000 + ₱3,325 = ₱8,325',
   },
   {
     id: 'minExcess',
     name: 'Minimum Excess Bracket Pricing',
-    formula: 'Weight distributed across brackets',
+    formula: 'base rate (minimum) + (excess weight × excess rate)',
+    scenario: 'Minimum base charge plus excess weight at excess rate.',
+    example: 'Example: 85kg = ₱100 (minimum) + (35 × ₱95) = ₱100 + ₱3,325 = ₱3,425',
   },
 ];
 
@@ -71,13 +85,20 @@ function RoutePricingTable() {
   const [testWeight, setTestWeight] = useState('85');
   const [showOriginDropdown, setShowOriginDropdown] = useState(null);
   const [showDestDropdown, setShowDestDropdown] = useState(null);
+  const [originSearch, setOriginSearch] = useState('');
+  const [destSearch, setDestSearch] = useState('');
 
-  const filteredLocations = (search) => {
-    if (!search) return PHILIPPINES_LOCATIONS;
+  const filteredOrigins = useMemo(() => {
     return PHILIPPINES_LOCATIONS.filter(loc =>
-      loc.toLowerCase().includes(search.toLowerCase())
+      loc.toLowerCase().includes(originSearch.toLowerCase())
     );
-  };
+  }, [originSearch]);
+
+  const filteredDestinations = useMemo(() => {
+    return PHILIPPINES_LOCATIONS.filter(loc =>
+      loc.toLowerCase().includes(destSearch.toLowerCase())
+    );
+  }, [destSearch]);
 
   const selectedRoute = useMemo(
     () => routes.find(r => r.id === selectedRouteId),
@@ -120,11 +141,11 @@ function RoutePricingTable() {
       }
 
       case 'excess': {
-        return calculateExcessBracketPricing(weight, selectedRoute.rates);
+        return calculateExcessBracketPricing(weight, selectedRoute.rates, selectedRoute.excessRate);
       }
 
       case 'minExcess': {
-        return calculateMinimumExcessBracketPricing(weight, selectedRoute.rates);
+        return calculateMinimumExcessBracketPricing(weight, selectedRoute.rates, selectedRoute.excessRate);
       }
 
       default:
@@ -308,21 +329,26 @@ function RoutePricingTable() {
                   <div className="location-dropdown">
                     <input
                       type="text"
-                      placeholder="Select origin..."
-                      value={route.origin}
-                      onChange={(e) => updateRoute(route.id, 'origin', e.target.value)}
-                      onFocus={() => setShowOriginDropdown(route.id)}
+                      placeholder="Search origin..."
+                      value={showOriginDropdown === route.id ? originSearch : route.origin}
+                      onChange={(e) => setOriginSearch(e.target.value)}
+                      onFocus={() => {
+                        setShowOriginDropdown(route.id);
+                        setOriginSearch('');
+                      }}
                       onBlur={() => setTimeout(() => setShowOriginDropdown(null), 150)}
+                      className="location-input"
                     />
                     {showOriginDropdown === route.id && (
                       <div className="dropdown-menu">
-                        {filteredLocations(route.origin).map(loc => (
+                        {filteredOrigins.map(loc => (
                           <div
                             key={loc}
                             className="dropdown-item"
                             onClick={() => {
                               updateRoute(route.id, 'origin', loc);
                               setShowOriginDropdown(null);
+                              setOriginSearch('');
                             }}
                           >
                             {loc}
@@ -336,21 +362,26 @@ function RoutePricingTable() {
                   <div className="location-dropdown">
                     <input
                       type="text"
-                      placeholder="Select destination..."
-                      value={route.destination}
-                      onChange={(e) => updateRoute(route.id, 'destination', e.target.value)}
-                      onFocus={() => setShowDestDropdown(route.id)}
+                      placeholder="Search destination..."
+                      value={showDestDropdown === route.id ? destSearch : route.destination}
+                      onChange={(e) => setDestSearch(e.target.value)}
+                      onFocus={() => {
+                        setShowDestDropdown(route.id);
+                        setDestSearch('');
+                      }}
                       onBlur={() => setTimeout(() => setShowDestDropdown(null), 150)}
+                      className="location-input"
                     />
                     {showDestDropdown === route.id && (
                       <div className="dropdown-menu">
-                        {filteredLocations(route.destination).map(loc => (
+                        {filteredDestinations.map(loc => (
                           <div
                             key={loc}
                             className="dropdown-item"
                             onClick={() => {
                               updateRoute(route.id, 'destination', loc);
                               setShowDestDropdown(null);
+                              setDestSearch('');
                             }}
                           >
                             {loc}
@@ -419,6 +450,36 @@ function RoutePricingTable() {
         </button>
       </div>
 
+      {/* Test Input Section */}
+      <div className="test-section">
+        <div className="test-controls">
+          <div className="control-group">
+            <label>Select Route:</label>
+            <select
+              value={selectedRouteId}
+              onChange={(e) => setSelectedRouteId(parseInt(e.target.value))}
+              className="route-selector"
+            >
+              {routes.map(route => (
+                <option key={route.id} value={route.id}>
+                  {route.origin} → {route.destination}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="control-group">
+            <label>Test Weight (kg):</label>
+            <input
+              type="number"
+              value={testWeight}
+              onChange={(e) => setTestWeight(e.target.value)}
+              placeholder="Enter weight"
+              className="weight-input"
+            />
+          </div>
+        </div>
+      </div>
+
       {/* Scenario Section */}
       <div className="scenario-section">
         <div className="scenario-header">
@@ -473,36 +534,6 @@ function RoutePricingTable() {
         </div>
       </div>
 
-      {/* Test Input Section */}
-      <div className="test-section">
-        <div className="test-controls">
-          <div className="control-group">
-            <label>Select Route:</label>
-            <select
-              value={selectedRouteId}
-              onChange={(e) => setSelectedRouteId(parseInt(e.target.value))}
-              className="route-selector"
-            >
-              {routes.map(route => (
-                <option key={route.id} value={route.id}>
-                  {route.origin} → {route.destination}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="control-group">
-            <label>Test Weight (kg):</label>
-            <input
-              type="number"
-              value={testWeight}
-              onChange={(e) => setTestWeight(e.target.value)}
-              placeholder="Enter weight"
-              className="weight-input"
-            />
-          </div>
-        </div>
-      </div>
-
       {/* Formula Section */}
       <div className="formula-section">
         <table className="formula-table">
@@ -518,21 +549,89 @@ function RoutePricingTable() {
             <tr>
               <td className="label">Sample:</td>
               <td className="value">
-                {pricingModel === 'fixed' && bracketInfo
-                  ? `${testWeight} × ${formatPrice(bracketInfo.bracket.rate)}`
-                  : pricingModel === 'flat' && bracketInfo
-                  ? `${testWeight}kg in range [${bracketInfo.bracket.minWeight}-${bracketInfo.bracket.maxWeight}]`
-                  : pricingModel === 'cumulative'
-                  ? `Distributed across brackets`
-                  : pricingModel === 'minFixed'
-                  ? `${testWeight}kg from bracket table`
-                  : pricingModel === 'minCumulative'
-                  ? `Distributed across brackets`
-                  : pricingModel === 'excess' && selectedRoute
-                  ? `Distributed across brackets`
-                  : pricingModel === 'minExcess' && selectedRoute
-                  ? `Distributed across brackets`
-                  : '—'}
+                {(() => {
+                  const weight = parseFloat(testWeight) || 0;
+                  
+                  if (!selectedRoute || weight <= 0) {
+                    return '—';
+                  }
+
+                  switch (pricingModel) {
+                    case 'fixed':
+                      return bracketInfo 
+                        ? `${testWeight} × ${formatPrice(bracketInfo.bracket.rate)}`
+                        : '—';
+
+                    case 'flat':
+                      return bracketInfo
+                        ? `Flat rate for ${testWeight}kg in ${bracketInfo.bracket.minWeight}-${bracketInfo.bracket.maxWeight} range`
+                        : '—';
+
+                    case 'cumulative': {
+                      let remaining = weight;
+                      let calc = [];
+                      for (let bracket of selectedRoute.rates) {
+                        const bracketSize = bracket.maxWeight - bracket.minWeight + 1;
+                        const weightInBracket = Math.min(remaining, bracketSize);
+                        if (weightInBracket > 0) {
+                          calc.push(`(${weightInBracket} × ${formatPrice(bracket.rate)})`);
+                          remaining -= weightInBracket;
+                        }
+                        if (remaining <= 0) break;
+                      }
+                      return calc.join(' + ');
+                    }
+
+                    case 'excess': {
+                      const baseBracket = selectedRoute.rates[0];
+                      const baseWeight = baseBracket.maxWeight;
+                      const baseRate = baseBracket.rate;
+                      const excessRate = selectedRoute.excessRate;
+                      const excessWeight = Math.max(0, weight - baseWeight);
+                      return excessWeight > 0
+                        ? `(${baseWeight} × ${formatPrice(baseRate)}) + (${excessWeight} × ${formatPrice(excessRate)})`
+                        : `(${baseWeight} × ${formatPrice(baseRate)})`;
+                    }
+
+                    case 'minFixed':
+                      return bracketInfo 
+                        ? `Minimum rate for ${weight}kg in bracket`
+                        : '—';
+
+                    case 'minCumulative': {
+                      let remaining = weight;
+                      let calc = [];
+                      for (let i = 0; i < selectedRoute.rates.length; i++) {
+                        const bracket = selectedRoute.rates[i];
+                        if (remaining <= 0) break;
+                        const bracketSize = bracket.maxWeight - bracket.minWeight + 1;
+                        const weightInBracket = Math.min(remaining, bracketSize);
+                        
+                        if (i === 0) {
+                          calc.push(`${formatPrice(bracket.rate)} (base)`);
+                        } else if (weightInBracket > 0) {
+                          calc.push(`(${weightInBracket} × ${formatPrice(bracket.rate)})`);
+                        }
+                        remaining -= weightInBracket;
+                      }
+                      return calc.join(' + ');
+                    }
+
+                    case 'minExcess': {
+                      const baseBracket = selectedRoute.rates[0];
+                      const baseRate = baseBracket.rate;
+                      const excessRate = selectedRoute.excessRate;
+                      const baseWeight = baseBracket.maxWeight;
+                      const excessWeight = Math.max(0, weight - baseWeight);
+                      return excessWeight > 0
+                        ? `${formatPrice(baseRate)} (min) + (${excessWeight} × ${formatPrice(excessRate)})`
+                        : `${formatPrice(baseRate)} (min)`;
+                    }
+
+                    default:
+                      return '—';
+                  }
+                })()}
               </td>
             </tr>
             <tr className="total-row">
