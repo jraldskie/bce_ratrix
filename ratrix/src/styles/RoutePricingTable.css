@@ -467,6 +467,35 @@
   box-shadow: none;
 }
 
+/* Add Row Section (Aligned Right) */
+.add-row-section {
+  display: flex;
+  justify-content: flex-end; /* align to right */
+  align-items: center;
+  gap: 10px; /* space between buttons */
+  margin-bottom: 20px;
+}
+
+/* Add Row Button */
+.btn-add-row {
+  background: linear-gradient(135deg, #00245A 0%, #003366 100%);
+  color: white;
+  border: none;
+  padding: 12px 24px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 12px rgba(0, 36, 90, 0.2);
+}
+
+.btn-add-row:hover {
+  background: linear-gradient(135deg, #003366 0%, #004488 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(0, 36, 90, 0.3);
+}
+
 /* Break Weight Button */
 .btn-breakweight {
   background: linear-gradient(135deg, #00245A 0%, #003366 100%);
@@ -486,31 +515,6 @@
   background: linear-gradient(135deg, #003366 0%, #004488 100%);
   transform: translateY(-1px);
   box-shadow: 0 4px 8px rgba(0, 36, 90, 0.3);
-}
-
-/* Add Row Section */
-.add-row-section {
-  text-align: left;
-  margin-bottom: 20px;
-}
-
-.btn-add-row {
-  background: linear-gradient(135deg, #00245A 0%, #003366 100%);
-  color: white;
-  border: none;
-  padding: 12px 24px;
-  border-radius: 8px;
-  cursor: pointer;
-  font-size: 0.9rem;
-  font-weight: 600;
-  transition: all 0.2s ease;
-  box-shadow: 0 4px 12px rgba(0, 36, 90, 0.2);
-}
-
-.btn-add-row:hover {
-  background: linear-gradient(135deg, #003366 0%, #004488 100%);
-  transform: translateY(-1px);
-  box-shadow: 0 6px 16px rgba(0, 36, 90, 0.3);
 }
 
 /* Scenario Section */

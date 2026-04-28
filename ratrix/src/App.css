@@ -168,13 +168,6 @@
   background: rgba(255, 255, 255, 0.06);
 }
 
-.menu-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(3, 14, 35, 0.48);
-  z-index: 900;
-}
-
 .main-content {
   padding: 92px 48px 48px 48px;
   box-sizing: border-box;

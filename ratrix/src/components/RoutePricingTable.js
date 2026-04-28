@@ -72,18 +72,18 @@ function RoutePricingTable() {
       id: 1,
       origin: '',
       destination: '',
-      excessRate: 0.0,
+      excessRate: '',
       rates: [
-        { minWeight: 1, maxWeight: 50, rate: 0.0 },
-        { minWeight: 51, maxWeight: 100, rate: 0.0 },
-        { minWeight: 101, maxWeight: 150, rate: 0.0 },
-        { minWeight: 151, maxWeight: 500, rate: 0.0 },
+        { minWeight: 1, maxWeight: 50, rate: '' },
+        { minWeight: 51, maxWeight: 100, rate: '' },
+        { minWeight: 101, maxWeight: 150, rate: '' },
+        { minWeight: 151, maxWeight: 500, rate: '' },
       ],
     },
   ]);
 
   const [selectedRouteId, setSelectedRouteId] = useState(1);
-  const [testWeight, setTestWeight] = useState('85');
+  const [testWeight, setTestWeight] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(5);
 
@@ -194,16 +194,16 @@ function RoutePricingTable() {
   const addRow = useCallback(() => {
     const newId = Math.max(...routes.map(r => r.id), 0) + 1;
     const defaultRates = [
-      { minWeight: 1, maxWeight: 50, rate: 0.0 },
-      { minWeight: 51, maxWeight: 100, rate: 0.0 },
-      { minWeight: 101, maxWeight: 150, rate: 0.0 },
-      { minWeight: 151, maxWeight: 500, rate: 0.0 },
+      { minWeight: 1, maxWeight: 50, rate: '' },
+      { minWeight: 51, maxWeight: 100, rate: '' },
+      { minWeight: 101, maxWeight: 150, rate: '' },
+      { minWeight: 151, maxWeight: 500, rate: '' },
     ];
     const newRoute = {
       id: newId,
       origin: '',
       destination: '',
-      excessRate: 0.0,
+      excessRate: '',
       rates: routes[0]?.rates.length ? routes[0].rates.map(r => ({ ...r })) : defaultRates,
     };
     setRoutes([...routes, newRoute]);
@@ -222,7 +222,7 @@ function RoutePricingTable() {
 
   const updateRoute = useCallback((id, field, value) => {
     setRoutes(routes.map(route =>
-      route.id === id ? { ...route, [field]: value } : route
+      route.id === id ? { ...route, [field]: field === 'excessRate' ? (value === '' ? '' : parseFloat(value) || 0) : value } : route
     ));
   }, [routes]);
 
@@ -232,7 +232,7 @@ function RoutePricingTable() {
         const newRates = [...route.rates];
         newRates[rateIndex] = {
           ...newRates[rateIndex],
-          [field]: field === 'rate' ? parseFloat(value) || 0 : parseInt(value) || 0,
+          [field]: field === 'rate' ? (value === '' ? '' : parseFloat(value) || 0) : (value === '' ? '' : parseInt(value) || 0),
         };
         return { ...route, rates: newRates };
       }
@@ -405,7 +405,7 @@ function RoutePricingTable() {
                       <input
                         type="number"
                         step="0.01"
-                        value={route.rates[0]?.rate || 0}
+                        value={route.rates[0]?.rate || ''}
                         onChange={(e) => updateRate(route.id, 0, 'rate', e.target.value)}
                         className="rate-cell"
                       />
@@ -414,8 +414,8 @@ function RoutePricingTable() {
                       <input
                         type="number"
                         step="0.01"
-                        value={route.excessRate || 0}
-                        onChange={(e) => updateRoute(route.id, 'excessRate', parseFloat(e.target.value) || 0)}
+                        value={route.excessRate || ''}
+                        onChange={(e) => updateRoute(route.id, 'excessRate', e.target.value)}
                         className="rate-cell"
                       />
                     </td>

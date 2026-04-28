@@ -19,7 +19,7 @@ function App() {
   };
 
   return (
-    <div className="App">
+    <div className={`App ${menuOpen ? 'menu-open' : ''}`}>
       <header className="app-header">
         <div className="header-content">
           <button className="menu-toggle" onClick={toggleMenu} aria-label="Toggle menu">
@@ -51,8 +51,6 @@ function App() {
           ))}
         </ul>
       </nav>
-
-      {menuOpen && <div className="menu-overlay" onClick={closeMenu}></div>}
 
       <main className="main-content">
         <RoutePricingTable />
