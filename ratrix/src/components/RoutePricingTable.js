@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useMemo } from 'react';
+import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import { PHILIPPINES_LOCATIONS } from '../utils/locations';
 import {
   calculateFixedBracketPricing,
@@ -84,22 +84,8 @@ function RoutePricingTable() {
 
   const [selectedRouteId, setSelectedRouteId] = useState(1);
   const [testWeight, setTestWeight] = useState('85');
-  const [showOriginDropdown, setShowOriginDropdown] = useState(null);
-  const [showDestDropdown, setShowDestDropdown] = useState(null);
-  const [originSearch, setOriginSearch] = useState('');
-  const [destSearch, setDestSearch] = useState('');
-
-  const filteredOrigins = useMemo(() => {
-    return PHILIPPINES_LOCATIONS.filter(loc =>
-      loc.toLowerCase().includes(originSearch.toLowerCase())
-    );
-  }, [originSearch]);
-
-  const filteredDestinations = useMemo(() => {
-    return PHILIPPINES_LOCATIONS.filter(loc =>
-      loc.toLowerCase().includes(destSearch.toLowerCase())
-    );
-  }, [destSearch]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [rowsPerPage, setRowsPerPage] = useState(5);
 
   const visibleRoutes = useMemo(() => {
     const query = tableSearch.trim().toLowerCase();
@@ -113,6 +99,35 @@ function RoutePricingTable() {
       return origin.includes(query) || destination.includes(query);
     });
   }, [routes, tableSearch]);
+
+  const totalPages = useMemo(
+    () => Math.max(1, Math.ceil(visibleRoutes.length / rowsPerPage)),
+    [visibleRoutes.length, rowsPerPage]
+  );
+
+  useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [currentPage, totalPages]);
+
+  const paginatedRoutes = useMemo(() => {
+    const start = (currentPage - 1) * rowsPerPage;
+    return visibleRoutes.slice(start, start + rowsPerPage);
+  }, [visibleRoutes, currentPage, rowsPerPage]);
+
+  const visiblePageNumbers = useMemo(() => {
+    if (totalPages <= 5) {
+      return Array.from({ length: totalPages }, (_, i) => i + 1);
+    }
+    if (currentPage <= 3) {
+      return [1, 2, 3, 'ellipsis', totalPages];
+    }
+    if (currentPage >= totalPages - 2) {
+      return [1, 'ellipsis', totalPages - 2, totalPages - 1, totalPages];
+    }
+    return [1, 'ellipsis', currentPage - 1, currentPage, currentPage + 1, 'ellipsis', totalPages];
+  }, [currentPage, totalPages]);
 
   const selectedRoute = useMemo(
     () => routes.find(r => r.id === selectedRouteId),
@@ -172,6 +187,10 @@ function RoutePricingTable() {
     [pricingModel]
   );
 
+  const bracketColumnCount = (pricingModel === 'excess' || pricingModel === 'minExcess')
+    ? 2
+    : Math.max(routes[0]?.rates?.length || 0, 1);
+
   const addRow = useCallback(() => {
     const newId = Math.max(...routes.map(r => r.id), 0) + 1;
     const defaultRates = [
@@ -189,7 +208,8 @@ function RoutePricingTable() {
     };
     setRoutes([...routes, newRoute]);
     setSelectedRouteId(newId);
-  }, [routes]);
+    setCurrentPage(Math.ceil((routes.length + 1) / rowsPerPage));
+  }, [routes, rowsPerPage]);
 
   const deleteRow = useCallback((id) => {
     if (routes.length > 1) {
@@ -252,16 +272,6 @@ function RoutePricingTable() {
 
   return (
     <div className="route-pricing-container" id="pricing-workspace">
-      <section className="pricing-hero">
-        <div className="hero-copy">
-          <p className="hero-kicker">Pricing model workspace</p>
-          <h2>{activeModel?.name || 'Pricing Model Calculator'}</h2>
-          <p className="hero-description">
-            {activeModel?.scenario || 'Select a pricing model to preview the route calculation layout.'}
-          </p>
-        </div>
-      </section>
-
       <div className="pricing-controls">
         <div className="search-field">
           <label htmlFor="route-search">Search Origin or Destination</label>
@@ -290,12 +300,28 @@ function RoutePricingTable() {
         </div>
       </div>
 
+      {/* Add Row Button */}
+      <div className="add-row-section">
+        <button className="btn-add-row" onClick={addRow}>
+          + Add Row
+        </button>
+        {pricingModel !== 'excess' && pricingModel !== 'minExcess' && (
+          <button className="btn-breakweight" onClick={addBreakweight}>
+            + Break Weight
+          </button>
+        )}
+      </div>
+
       <div className="pricing-table-wrapper">
         <table className="pricing-table">
           <thead>
             <tr>
-              <th className="th-origin">Origin</th>
-              <th className="th-destination">Destination</th>
+              <th className="th-origin" rowSpan={2}>Origin</th>
+              <th className="th-destination" rowSpan={2}>Destination</th>
+              <th className="th-model-group" colSpan={bracketColumnCount}>{activeModel?.name || 'Rate Table'}</th>
+              <th className="th-action" rowSpan={2}>Action</th>
+            </tr>
+            <tr>
               {(pricingModel === 'excess' || pricingModel === 'minExcess') ? (
                 <>
                   <th className="th-bracket">
@@ -342,83 +368,36 @@ function RoutePricingTable() {
                       </div>
                     </th>
                   ))}
-                  <th className="th-breakweight">
-                    <button className="btn-breakweight" onClick={addBreakweight}>
-                      + Break Weight
-                    </button>
-                  </th>
                 </>
               )}
             </tr>
           </thead>
           <tbody>
-            {visibleRoutes.length > 0 ? visibleRoutes.map((route) => (
+            {paginatedRoutes.length > 0 ? paginatedRoutes.map((route) => (
               <tr key={route.id} className="route-row">
                 <td className="td-origin">
-                  <div className="location-dropdown">
-                    <input
-                      type="text"
-                      placeholder="Search origin..."
-                      value={showOriginDropdown === route.id ? originSearch : route.origin}
-                      onChange={(e) => setOriginSearch(e.target.value)}
-                      onFocus={() => {
-                        setShowOriginDropdown(route.id);
-                        setOriginSearch('');
-                      }}
-                      onBlur={() => setTimeout(() => setShowOriginDropdown(null), 150)}
-                      className="location-input"
-                    />
-                    {showOriginDropdown === route.id && (
-                      <div className="dropdown-menu">
-                        {filteredOrigins.map(loc => (
-                          <div
-                            key={loc}
-                            className="dropdown-item"
-                            onClick={() => {
-                              updateRoute(route.id, 'origin', loc);
-                              setShowOriginDropdown(null);
-                              setOriginSearch('');
-                            }}
-                          >
-                            {loc}
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                  <select
+                    value={route.origin}
+                    onChange={(e) => updateRoute(route.id, 'origin', e.target.value)}
+                    className="location-select"
+                  >
+                    <option value="" disabled>Select...</option>
+                    {PHILIPPINES_LOCATIONS.map(loc => (
+                      <option key={loc} value={loc}>{loc}</option>
+                    ))}
+                  </select>
                 </td>
                 <td className="td-destination">
-                  <div className="location-dropdown">
-                    <input
-                      type="text"
-                      placeholder="Search destination..."
-                      value={showDestDropdown === route.id ? destSearch : route.destination}
-                      onChange={(e) => setDestSearch(e.target.value)}
-                      onFocus={() => {
-                        setShowDestDropdown(route.id);
-                        setDestSearch('');
-                      }}
-                      onBlur={() => setTimeout(() => setShowDestDropdown(null), 150)}
-                      className="location-input"
-                    />
-                    {showDestDropdown === route.id && (
-                      <div className="dropdown-menu">
-                        {filteredDestinations.map(loc => (
-                          <div
-                            key={loc}
-                            className="dropdown-item"
-                            onClick={() => {
-                              updateRoute(route.id, 'destination', loc);
-                              setShowDestDropdown(null);
-                              setDestSearch('');
-                            }}
-                          >
-                            {loc}
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+                  <select
+                    value={route.destination}
+                    onChange={(e) => updateRoute(route.id, 'destination', e.target.value)}
+                    className="location-select"
+                  >
+                    <option value="" disabled>Select...</option>
+                    {PHILIPPINES_LOCATIONS.map(loc => (
+                      <option key={loc} value={loc}>{loc}</option>
+                    ))}
+                  </select>
                 </td>
                 {(pricingModel === 'excess' || pricingModel === 'minExcess') ? (
                   <>
@@ -478,17 +457,64 @@ function RoutePricingTable() {
         </table>
       </div>
 
-      {/* Add Row Button */}
-      <div className="add-row-section">
-        <button className="btn-add-row" onClick={addRow}>
-          + Add Row
+      <div className="table-pagination">
+        <button
+          type="button"
+          className="pagination-nav"
+          onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+          disabled={currentPage === 1}
+          aria-label="Previous page"
+        >
+          ‹
         </button>
+
+        <div className="pagination-pages">
+          {visiblePageNumbers.map((item, idx) =>
+            item === 'ellipsis' ? (
+              <span key={`ellipsis-${idx}`} className="pagination-ellipsis">...</span>
+            ) : (
+              <button
+                key={`page-${item}`}
+                type="button"
+                className={`pagination-page ${currentPage === item ? 'active' : ''}`}
+                onClick={() => setCurrentPage(item)}
+              >
+                {item}
+              </button>
+            )
+          )}
+        </div>
+
+        <button
+          type="button"
+          className="pagination-nav"
+          onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+          disabled={currentPage === totalPages}
+          aria-label="Next page"
+        >
+          ›
+        </button>
+
+        <label className="pagination-size" htmlFor="rows-per-page">
+          <select
+            id="rows-per-page"
+            value={rowsPerPage}
+            onChange={(e) => {
+              setRowsPerPage(parseInt(e.target.value, 10));
+              setCurrentPage(1);
+            }}
+          >
+            <option value={5}>5 / page</option>
+            <option value={10}>10 / page</option>
+            <option value={20}>20 / page</option>
+          </select>
+        </label>
       </div>
 
       <div className="workspace-grid">
         <section className="scenario-section">
           <div className="section-head">
-            <h3>Scenario</h3>
+            <h3>Route Inputs</h3>
           </div>
           <div className="test-section">
             <div className="test-controls">
@@ -515,53 +541,6 @@ function RoutePricingTable() {
                   placeholder="Enter weight"
                   className="weight-input"
                 />
-                <div className="scenario-content">
-                  {selectedRoute && testWeight ? (
-                    <>
-                      <p>Client shipped {testWeight} kilos of cargo using {activeModel?.name}.</p>
-                      {pricingModel === 'fixed' && bracketInfo && (
-                        <>
-                          <p>Client's cargo falls in the {bracketInfo.bracket.minWeight}-{bracketInfo.bracket.maxWeight}kg bracket with a price of {formatPrice(bracketInfo.bracket.rate)} per kilo.</p>
-                          <p>Calculation: {testWeight} × {formatPrice(bracketInfo.bracket.rate)}</p>
-                        </>
-                      )}
-                      {pricingModel === 'flat' && bracketInfo && (
-                        <>
-                          <p>Client's cargo falls in the {bracketInfo.bracket.minWeight}-{bracketInfo.bracket.maxWeight}kg bracket with a fixed rate of {formatPrice(bracketInfo.bracket.rate)}.</p>
-                        </>
-                      )}
-                      {pricingModel === 'cumulative' && (
-                        <>
-                          <p>Weight is distributed across multiple brackets and summed:</p>
-                          <p>{selectedRoute.rates.map(r => `(${r.minWeight}-${r.maxWeight}: ${formatPrice(r.rate)})`).join(' + ')}</p>
-                        </>
-                      )}
-                      {pricingModel === 'minFixed' && bracketInfo && (
-                        <>
-                          <p>Weight {testWeight}kg matches bracket and calculates using rate from table</p>
-                        </>
-                      )}
-                      {pricingModel === 'minCumulative' && (
-                        <>
-                          <p>Weight distributed across brackets from table</p>
-                        </>
-                      )}
-                      {pricingModel === 'excess' && selectedRoute && (
-                        <>
-                          <p>Weight distributed across brackets from table</p>
-                        </>
-                      )}
-                      {pricingModel === 'minExcess' && selectedRoute && (
-                        <>
-                          <p>Weight distributed across brackets from table</p>
-                        </>
-                      )}
-                      <p className="total-calc">The Freight charge for the shipment is <strong>{formatPrice(calculatedTotal)}</strong>; additional charges are not included in this price.</p>
-                    </>
-                  ) : (
-                    <p>Select a route and enter a weight to see the scenario calculation</p>
-                  )}
-                </div>
               </div>
             </div>
           </div>
