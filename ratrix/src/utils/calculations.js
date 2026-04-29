@@ -1,5 +1,21 @@
 // Calculation utilities for all pricing models
 
+const findBracketForWeight = (weight, brackets) => {
+  const directMatch = brackets.find(
+    (bracket) => weight >= bracket.minWeight && weight <= bracket.maxWeight
+  );
+
+  if (directMatch) {
+    return directMatch;
+  }
+
+  // Decimal values can sit between integer bracket boundaries (e.g. 50.99).
+  const roundedUpWeight = Math.ceil(weight);
+  return brackets.find(
+    (bracket) => roundedUpWeight >= bracket.minWeight && roundedUpWeight <= bracket.maxWeight
+  );
+};
+
 /**
  * Fixed Bracket Pricing: Actual Weight x Bracket Rate
  * @param {number} weight - Actual weight in kg
@@ -18,13 +34,9 @@ export const calculateFixedBracketPricing = (weight, rate) => {
  */
 export const calculateFlatBracketPricing = (weight, brackets) => {
   if (!brackets || brackets.length === 0) return 0;
-  
-  for (let bracket of brackets) {
-    if (weight >= bracket.minWeight && weight <= bracket.maxWeight) {
-      return bracket.flatRate || bracket.rate;
-    }
-  }
-  return 0;
+
+  const bracket = findBracketForWeight(weight, brackets);
+  return bracket ? (bracket.flatRate || bracket.rate) : 0;
 };
 
 /**
@@ -63,13 +75,9 @@ export const calculateCumulativeBracketPricing = (weight, brackets) => {
  */
 export const calculateMinimumFixedBracketPricing = (weight, brackets) => {
   if (!brackets || brackets.length === 0) return 0;
-  
-  for (let bracket of brackets) {
-    if (weight >= bracket.minWeight && weight <= bracket.maxWeight) {
-      return bracket.baseRate || bracket.rate;
-    }
-  }
-  return 0;
+
+  const bracket = findBracketForWeight(weight, brackets);
+  return bracket ? (bracket.baseRate || bracket.rate) : 0;
 };
 
 /**

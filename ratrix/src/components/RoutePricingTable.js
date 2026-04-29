@@ -131,9 +131,17 @@ function RoutePricingTable() {
     const weight = parseFloat(testWeight);
     if (isNaN(weight)) return null;
 
-    const bracket = selectedRoute.rates.find(
+    let bracket = selectedRoute.rates.find(
       r => weight >= r.minWeight && weight <= r.maxWeight
     );
+
+    if (!bracket) {
+      const roundedUpWeight = Math.ceil(weight);
+      bracket = selectedRoute.rates.find(
+        r => roundedUpWeight >= r.minWeight && roundedUpWeight <= r.maxWeight
+      );
+    }
+
     return bracket ? { weight, bracket } : null;
   }, [selectedRoute, testWeight]);
 
@@ -599,6 +607,7 @@ function RoutePricingTable() {
                 <label>Test Weight (kg):</label>
                 <input
                   type="number"
+                  step="0.01"
                   value={testWeight}
                   onChange={(e) => setTestWeight(e.target.value)}
                   placeholder="Enter weight"
