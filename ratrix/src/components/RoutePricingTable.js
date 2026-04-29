@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
-import { PHILIPPINES_LOCATIONS } from '../utils/locations';
+import { PHILIPPINES_LOCATIONS, fetchPhilippinesLocations } from '../utils/locations';
 import {
   calculateFixedBracketPricing,
   calculateFlatBracketPricing,
@@ -91,6 +91,7 @@ function RoutePricingTable() {
   const [testWeight, setTestWeight] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(5);
+  const [locations, setLocations] = useState(PHILIPPINES_LOCATIONS);
 
   const totalPages = useMemo(
     () => Math.max(1, Math.ceil(routes.length / rowsPerPage)),
@@ -102,6 +103,23 @@ function RoutePricingTable() {
       setCurrentPage(totalPages);
     }
   }, [currentPage, totalPages]);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadLocations = async () => {
+      const fetchedLocations = await fetchPhilippinesLocations();
+      if (isMounted) {
+        setLocations(fetchedLocations);
+      }
+    };
+
+    loadLocations();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
 
   const paginatedRoutes = useMemo(() => {
     const start = (currentPage - 1) * rowsPerPage;
@@ -440,7 +458,7 @@ function RoutePricingTable() {
                     className="location-select"
                   >
                     <option value="" disabled>Select...</option>
-                    {PHILIPPINES_LOCATIONS.map(loc => (
+                    {locations.map(loc => (
                       <option key={loc} value={loc}>{loc}</option>
                     ))}
                   </select>
@@ -452,7 +470,7 @@ function RoutePricingTable() {
                     className="location-select"
                   >
                     <option value="" disabled>Select...</option>
-                    {PHILIPPINES_LOCATIONS.map(loc => (
+                    {locations.map(loc => (
                       <option key={loc} value={loc}>{loc}</option>
                     ))}
                   </select>
