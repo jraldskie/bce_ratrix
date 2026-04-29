@@ -1,4 +1,5 @@
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
+import Select from 'react-select';
 import { fetchPhilippinesLocations } from '../utils/locations';
 import {
   calculateFixedBracketPricing,
@@ -120,6 +121,8 @@ function RoutePricingTable() {
       isMounted = false;
     };
   }, []);
+
+  const locationOptions = useMemo(() => locations.map(l => ({ value: l, label: l })), [locations]);
 
   const paginatedRoutes = useMemo(() => {
     const start = (currentPage - 1) * rowsPerPage;
@@ -452,28 +455,32 @@ function RoutePricingTable() {
             {paginatedRoutes.length > 0 ? paginatedRoutes.map((route) => (
               <tr key={route.id} className="route-row">
                 <td className="td-origin">
-                  <select
-                    value={route.origin}
-                    onChange={(e) => updateRoute(route.id, 'origin', e.target.value)}
-                    className="location-select"
-                  >
-                    <option value="" disabled>Select...</option>
-                    {locations.map(loc => (
-                      <option key={loc} value={loc}>{loc}</option>
-                    ))}
-                  </select>
+                  <Select
+                    className="react-select-container"
+                    classNamePrefix="react-select"
+                    options={locationOptions}
+                    value={route.origin ? { value: route.origin, label: route.origin } : null}
+                    onChange={(opt) => updateRoute(route.id, 'origin', opt ? opt.value : '')}
+                    placeholder="Select..."
+                    isClearable
+                    menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
+                    styles={{ menuPortal: base => ({ ...base, zIndex: 9999 }) }}
+                    menuPosition="fixed"
+                  />
                 </td>
                 <td className="td-destination">
-                  <select
-                    value={route.destination}
-                    onChange={(e) => updateRoute(route.id, 'destination', e.target.value)}
-                    className="location-select"
-                  >
-                    <option value="" disabled>Select...</option>
-                    {locations.map(loc => (
-                      <option key={loc} value={loc}>{loc}</option>
-                    ))}
-                  </select>
+                  <Select
+                    className="react-select-container"
+                    classNamePrefix="react-select"
+                    options={locationOptions}
+                    value={route.destination ? { value: route.destination, label: route.destination } : null}
+                    onChange={(opt) => updateRoute(route.id, 'destination', opt ? opt.value : '')}
+                    placeholder="Select..."
+                    isClearable
+                    menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
+                    styles={{ menuPortal: base => ({ ...base, zIndex: 9999 }) }}
+                    menuPosition="fixed"
+                  />
                 </td>
                 {(pricingModel === 'excess' || pricingModel === 'minExcess') ? (
                   <>
