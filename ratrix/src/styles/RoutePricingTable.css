@@ -1080,7 +1080,7 @@
 }
 
 .th-action {
-  min-width: 140px;
+  min-width: 290px;
   border-left: 1px solid #a9afb6;
 }
 
@@ -1171,22 +1171,50 @@
   font-weight: 700;
 }
 
-.btn-delete {
+.td-action {
+  text-align: center;
+  vertical-align: middle;
+  min-width: 290px;
+}
+
+.row-actions {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.btn-action-danger {
   width: 130px;
   height: 42px;
   padding: 0 14px;
   border-radius: 10px;
-  font-size: 1.2rem;
-  line-height: 1;
-  margin: 0 auto;
-  display: flex;
+  border: none;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  background: linear-gradient(135deg, #b42318 0%, #dc2626 100%);
+  box-shadow: 0 6px 16px rgba(185, 28, 28, 0.22);
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  transition: all 0.2s ease;
 }
 
-.td-action {
-  text-align: center;
-  vertical-align: middle;
+.btn-action-danger:hover:not(:disabled) {
+  background: linear-gradient(135deg, #991b1b 0%, #b91c1c 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(185, 28, 28, 0.28);
+}
+
+.btn-action-danger:disabled {
+  background: #d1d5db;
+  color: #ffffff;
+  cursor: not-allowed;
+  box-shadow: none;
 }
 
 .empty-row td {

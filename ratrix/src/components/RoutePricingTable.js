@@ -266,6 +266,21 @@ function RoutePricingTable() {
     }));
   }, [routes]);
 
+  const deleteColumn = useCallback(() => {
+    if (pricingModel === 'excess' || pricingModel === 'minExcess') {
+      return;
+    }
+
+    if ((routes[0]?.rates?.length || 0) <= 1) {
+      return;
+    }
+
+    setRoutes(routes.map(route => ({
+      ...route,
+      rates: route.rates.slice(0, -1),
+    })));
+  }, [routes, pricingModel]);
+
   const updateBracket = useCallback((rateIndex, field, value) => {
     setRoutes(routes.map(route => {
       const newRates = [...route.rates];
@@ -472,14 +487,24 @@ function RoutePricingTable() {
                   </>
                 )}
                 <td className="td-action">
-                  <button
-                    className="btn-delete"
-                    onClick={() => deleteRow(route.id)}
-                    disabled={routes.length === 1}
-                    title="Delete this route"
-                  >
-                    ×
-                  </button>
+                  <div className="row-actions">
+                    <button
+                      className="btn-action-danger"
+                      onClick={() => deleteRow(route.id)}
+                      disabled={routes.length === 1}
+                      title="Delete this route"
+                    >
+                      Delete Row
+                    </button>
+                    <button
+                      className="btn-action-danger"
+                      onClick={deleteColumn}
+                      disabled={pricingModel === 'excess' || pricingModel === 'minExcess' || (routes[0]?.rates?.length || 0) <= 1}
+                      title="Delete the last column"
+                    >
+                      Delete Column
+                    </button>
+                  </div>
                 </td>
               </tr>
             )) : (
