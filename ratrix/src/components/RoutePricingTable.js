@@ -77,7 +77,6 @@ const DEFAULT_MULTI_BRACKET_RATES = [
 
 function RoutePricingTable() {
   const [pricingModel, setPricingModel] = useState('fixed');
-  const [tableSearch, setTableSearch] = useState('');
   const [routes, setRoutes] = useState([
     {
       id: 1,
@@ -93,22 +92,9 @@ function RoutePricingTable() {
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(5);
 
-  const visibleRoutes = useMemo(() => {
-    const query = tableSearch.trim().toLowerCase();
-    if (!query) {
-      return routes;
-    }
-
-    return routes.filter((route) => {
-      const origin = (route.origin || '').toLowerCase();
-      const destination = (route.destination || '').toLowerCase();
-      return origin.includes(query) || destination.includes(query);
-    });
-  }, [routes, tableSearch]);
-
   const totalPages = useMemo(
-    () => Math.max(1, Math.ceil(visibleRoutes.length / rowsPerPage)),
-    [visibleRoutes.length, rowsPerPage]
+    () => Math.max(1, Math.ceil(routes.length / rowsPerPage)),
+    [routes.length, rowsPerPage]
   );
 
   useEffect(() => {
@@ -119,8 +105,8 @@ function RoutePricingTable() {
 
   const paginatedRoutes = useMemo(() => {
     const start = (currentPage - 1) * rowsPerPage;
-    return visibleRoutes.slice(start, start + rowsPerPage);
-  }, [visibleRoutes, currentPage, rowsPerPage]);
+    return routes.slice(start, start + rowsPerPage);
+  }, [routes, currentPage, rowsPerPage]);
 
   const visiblePageNumbers = useMemo(() => {
     if (totalPages <= 5) {
@@ -334,17 +320,6 @@ function RoutePricingTable() {
   <div className="pricing-controls-row">
 
     <div className="pricing-controls">
-      <div className="search-field">
-        <label htmlFor="route-search">Search Origin or Destination</label>
-        <input
-          id="route-search"
-          type="search"
-          value={tableSearch}
-          onChange={(e) => setTableSearch(e.target.value)}
-          placeholder="Search Origin or Destination"
-        />
-      </div>
-
       <div className="model-selector">
         <label htmlFor="pricing-model-select">Select Pricing Model</label>
         <select
@@ -540,7 +515,7 @@ function RoutePricingTable() {
             )) : (
               <tr className="empty-row">
                 <td colSpan={pricingModel === 'excess' || pricingModel === 'minExcess' ? 6 : 7}>
-                  No routes match your search.
+                  No routes available.
                 </td>
               </tr>
             )}

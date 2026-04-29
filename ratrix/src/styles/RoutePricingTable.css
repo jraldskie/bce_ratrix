@@ -708,7 +708,7 @@
   display: flex;
   gap: 24px;
   align-items: flex-end;
-  flex: 1; /* allow controls to occupy space */
+  flex: 0 1 auto;
 }
 
 .pricing-controls-row {
@@ -730,7 +730,8 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  flex: 1;
+  flex: 0 0 auto;
+  width: clamp(260px, 36vw, 460px);
 }
 
 .search-field label,
