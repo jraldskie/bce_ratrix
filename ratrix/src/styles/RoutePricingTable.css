@@ -13,136 +13,6 @@
   box-sizing: border-box;
 }
 
-/* Header */
-.pricing-header {
-  background: linear-gradient(135deg, #00245A 0%, #003366 100%);
-  border-radius: 5px;
-  padding: 35px;
-  text-align: center;
-  margin-bottom: 30px;
-  box-shadow: 0 8px 24px rgba(0, 36, 90, 0.15);
-  border-bottom: 4px solid #C68A00;
-}
-
-.header-top {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 20px;
-  flex-wrap: wrap;
-  margin-bottom: 20px;
-}
-
-.pricing-header h1 {
-  font-size: 1.8rem;
-  color: #C68A00;
-  margin: 0;
-  font-weight: 700;
-  display: none;
-}
-
-/* Scenario Guide Section */
-.scenario-guide {
-  background: linear-gradient(135deg, #F5F8FC 0%, #FFFBF5 100%);
-  border-left: 4px solid #C68A00;
-  padding: 20px;
-  margin-top: 20px;
-  border-radius: 8px;
-  box-shadow: 0 4px 12px rgba(0, 36, 90, 0.08);
-}
-
-.guide-content {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 20px;
-}
-
-.guide-item {
-  background: white;
-  padding: 15px;
-  border-radius: 6px;
-  border: 1px solid #E0E7F1;
-}
-
-.guide-item:nth-child(3) {
-  background: linear-gradient(135deg, #00245A 0%, #003366 100%);
-  color: white;
-  padding: 20px;
-}
-
-.guide-item:nth-child(3) strong {
-  color: #C68A00;
-}
-
-.guide-item:nth-child(3) p {
-  color: #F5F8FC;
-  font-size: 1.1rem;
-  margin-bottom: 12px;
-  font-weight: 600;
-  word-break: break-word;
-}
-
-.guide-item strong {
-  display: block;
-  color: #00245A;
-  font-weight: 700;
-  margin-bottom: 8px;
-  font-size: 0.95rem;
-}
-
-.guide-item:nth-child(3) strong:first-child {
-  color: #C68A00;
-}
-
-.guide-item p {
-  margin: 0;
-  color: #374151;
-  font-size: 0.9rem;
-  line-height: 1.5;
-  font-weight: 500;
-}
-
-@media (max-width: 768px) {
-  .guide-content {
-    grid-template-columns: 1fr;
-  }
-  
-  .scenario-guide {
-    padding: 15px;
-  }
-}
-
-.param-group {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
-.param-group label {
-  font-weight: 600;
-  color: white;
-  font-size: 0.9rem;
-  white-space: nowrap;
-}
-
-.param-group input {
-  padding: 8px 12px;
-  border: 2px solid #C68A00;
-  border-radius: 5px;
-  font-size: 0.9rem;
-  width: 120px;
-  background: white;
-  font-weight: 500;
-  box-shadow: 0 2px 4px rgba(198, 138, 0, 0.1);
-  transition: all 0.2s ease;
-  color: #00245A;
-}
-
-.param-group input:focus {
-  outline: none;
-  background: #FFFBF5;
-  box-shadow: 0 0 0 3px rgba(198, 138, 0, 0.15);
-}
 
 /* Pricing Table */
 .pricing-table-wrapper {
@@ -337,15 +207,6 @@
   overflow: visible;
 }
 
-.location-dropdown {
-  position: relative;
-  width: 100%;
-  z-index: 1001;
-}
-
-.location-input {
-  width: 100%;
-}
 
 .td-rate {
   padding: 6px 4px;
@@ -363,94 +224,6 @@
   flex-shrink: 0;
 }
 
-/* Location Dropdown */
-.location-dropdown {
-  position: relative;
-  width: 100%;
-  z-index: 10;
-}
-
-.location-dropdown input {
-  width: 100%;
-  padding: 12px 16px;
-  border: 2px solid #E0E7F1;
-  border-radius: 5px;
-  font-size: 0.95rem;
-  font-weight: 500;
-  background: white;
-  transition: all 0.25s ease;
-  color: #1f2937;
-  line-height: 1.4;
-  height: 44px;
-  box-sizing: border-box;
-  z-index: 1;
-  position: relative;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-}
-
-.location-dropdown input::placeholder {
-  color: #d1d5db;
-}
-
-.location-dropdown input:hover {
-  border-color: #C68A00;
-  background: #FFFBF5;
-}
-
-.location-dropdown input:focus {
-  outline: none;
-  border-color: #00245A;
-  background: #F5F8FC;
-  box-shadow: 0 0 0 4px rgba(0, 36, 90, 0.1), 0 4px 12px rgba(0, 36, 90, 0.15);
-  font-weight: 600;
-}
-
-.dropdown-menu {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  right: 0;
-  background: white;
-  border: 2px solid #00245A;
-  border-radius: 5px;
-  max-height: 240px;
-  overflow-y: auto;
-  z-index: 9999 !important;
-  box-shadow: 0 12px 40px rgba(0, 36, 90, 0.16), 0 0 0 1px rgba(0, 0, 0, 0.04);
-  min-width: 100%;
-  animation: slideDownSmooth 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.dropdown-item {
-  padding: 14px 16px;
-  cursor: pointer;
-  font-size: 0.95rem;
-  border-bottom: 1px solid #f3f4f6;
-  transition: all 0.15s ease;
-  color: #374151;
-  text-align: left;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-weight: 500;
-}
-
-.dropdown-item:first-child {
-  padding-top: 12px;
-}
-
-.dropdown-item:last-child {
-  border-bottom: none;
-  padding-bottom: 12px;
-}
-
-.dropdown-item:hover {
-  background-color: #E8F4F8;
-  color: #00245A;
-  padding-left: 20px;
-  font-weight: 600;
-  background: linear-gradient(90deg, #F5F8FC 0%, #FFFBF5 100%);
-}
 
 /* Rate Input Cell */
 .rate-cell {
@@ -476,35 +249,6 @@
   box-shadow: 0 0 0 3px rgba(0, 36, 90, 0.1);
 }
 
-/* Delete Button */
-.btn-delete {
-  background: #ef4444;
-  color: white;
-  border: none;
-  width: 30px;
-  height: 30px;
-  border-radius: 5px;
-  cursor: pointer;
-  font-size: 1rem;
-  font-weight: bold;
-  transition: all 0.2s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-shadow: 0 2px 4px rgba(239, 68, 68, 0.2);
-}
-
-.btn-delete:hover:not(:disabled) {
-  background: #dc2626;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(239, 68, 68, 0.3);
-}
-
-.btn-delete:disabled {
-  background: #d1d5db;
-  cursor: not-allowed;
-  box-shadow: none;
-}
 
 /* Add Row Section (Aligned Right) */
 .add-row-section {
@@ -565,43 +309,6 @@
   box-shadow: 0 4px 12px rgba(0, 36, 90, 0.08);
 }
 
-.scenario-header {
-  background: linear-gradient(135deg, #00245A 0%, #003366 100%);
-  color: white;
-  padding: 16px 18px;
-  font-weight: 600;
-  font-size: 0.95rem;
-  border-bottom: 2px solid #C68A00;
-}
-
-.scenario-content {
-  padding: 18px;
-  color: #1F2937;
-  font-size: 0.9rem;
-  line-height: 1.6;
-}
-
-.scenario-content p {
-  margin: 8px 0;
-}
-
-.scenario-content p:first-child {
-  margin-top: 0;
-}
-
-.scenario-content p:last-child {
-  margin-bottom: 0;
-}
-
-.scenario-content .total-calc {
-  font-weight: 600;
-  color: #00245A;
-  margin-top: 12px !important;
-  padding: 12px;
-  background: white;
-  border-radius: 5px;
-  border-left: 3px solid #C68A00;
-}
 
 /* Test Section */
 .test-section {
@@ -918,20 +625,8 @@
   background: transparent;
 }
 
-.pricing-hero {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 24px;
-  margin-bottom: 18px;
-}
-
 .hero-copy {
   min-width: 0;
-}
-
-.hero-kicker {
-  margin-bottom: 8px;
 }
 
 .hero-copy h2 {
@@ -959,31 +654,6 @@
   max-width: none;       /* 🔥 remove limit */
 }
 
-.hero-summary {
-  flex: 0 0 260px;
-  background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-  border: 1px solid #d8e0eb;
-  border-radius: 16px;
-  padding: 16px 18px;
-  box-shadow: 0 10px 20px rgba(16, 42, 86, 0.08);
-}
-
-.hero-label {
-  display: block;
-  font-size: 0.76rem;
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
-  color: #7d8797;
-  margin-bottom: 8px;
-  font-weight: 700;
-}
-
-.hero-summary strong {
-  display: block;
-  color: #102a56;
-  font-size: 1rem;
-  line-height: 1.45;
-}
 
 .pricing-controls {
   display: flex;
@@ -1123,12 +793,6 @@
   border-left: 1px solid #a9afb6;
 }
 
-.action-header {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-}
 
 .pricing-table tbody tr {
   height: auto;
@@ -1263,29 +927,6 @@
   cursor: pointer;
 }
 
-.btn-delete-column {
-  min-width: 95px;
-  height: 36px;
-  padding: 0 10px;
-  border: none;
-  border-radius: 5px;
-  background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
-  color: white;
-  font-size: 0.75rem;
-  font-weight: 600;
-  cursor: pointer;
-  box-shadow: 0 4px 10px rgba(75, 85, 99, 0.18);
-}
-
-.btn-delete-column:hover:not(:disabled) {
-  filter: brightness(1.05);
-}
-
-.btn-delete-column:disabled {
-  background: #c7cdd6;
-  cursor: not-allowed;
-  box-shadow: none;
-}
 
 .td-action {
   text-align: center;
@@ -1385,12 +1026,6 @@
   gap: 12px;
 }
 
-.scenario-label {
-  margin: 0 20px 10px;
-  color: #102a56;
-  font-size: 0.95rem;
-  font-weight: 600;
-}
 
 .scenario-section .control-group label,
 .formula-table .label,
@@ -1526,15 +1161,6 @@
 }
 
 @media (max-width: 1100px) {
-  .pricing-hero {
-    flex-direction: column;
-  }
-
-  .hero-summary {
-    width: 100%;
-    flex-basis: auto;
-  }
-
   .pricing-controls {
     grid-template-columns: 1fr;
   }
@@ -1545,10 +1171,6 @@
 }
 
 @media (max-width: 768px) {
-  .pricing-hero {
-    margin-bottom: 14px;
-  }
-
   .hero-description {
     font-size: 0.92rem;
   }
