@@ -368,7 +368,7 @@ function RoutePricingTable() {
       </button>
       {pricingModel !== 'excess' && pricingModel !== 'minExcess' && (
         <button className="btn-breakweight" onClick={addBreakweight}>
-          + Add Column
+          + Add Weight Column
         </button>
       )}
     </div>

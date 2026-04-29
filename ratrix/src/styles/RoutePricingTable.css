@@ -897,8 +897,20 @@
 .btn-delete-bracket-column:active {
   transform: translateY(-50%) scale(0.95);
 }
+.btn-breakweight {
+  background: linear-gradient(135deg, #102a56 0%, #173a72 100%);
+  box-shadow: 0 6px 16px rgba(16, 42, 86, 0.2);
+  width: 130px;
+  height: 42px;
+  padding: 0 100px;
+  border-radius: 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+}
 
-.btn-breakweight,
+
 .btn-add-row {
   background: linear-gradient(135deg, #102a56 0%, #173a72 100%);
   box-shadow: 0 6px 16px rgba(16, 42, 86, 0.2);
