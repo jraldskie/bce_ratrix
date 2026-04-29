@@ -1,5 +1,7 @@
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
-import Select from 'react-select';
+import Select, { components as RSComponents } from 'react-select';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faPlus, faChevronDown } from '@fortawesome/free-solid-svg-icons';
 import { fetchPhilippinesLocations } from '../utils/locations';
 import {
   calculateFixedBracketPricing,
@@ -123,6 +125,24 @@ function RoutePricingTable() {
   }, []);
 
   const locationOptions = useMemo(() => locations.map(l => ({ value: l, label: l })), [locations]);
+  const routeOptions = useMemo(() => routes.map(r => ({
+    value: r.id,
+    label: `${r.origin || '—'} → ${r.destination || '—'}`,
+  })), [routes]);
+
+  const ChevronDownIcon = () => (
+    <FontAwesomeIcon icon={faChevronDown} style={{ color: '#6e747d' }} />
+  );
+
+  const PlusIcon = () => (
+    <FontAwesomeIcon icon={faPlus} className="btn-icon-svg" style={{ color: '#fff' }} />
+  );
+
+  const DropdownIndicator = (props) => (
+    <RSComponents.DropdownIndicator {...props}>
+      <ChevronDownIcon />
+    </RSComponents.DropdownIndicator>
+  );
 
   const paginatedRoutes = useMemo(() => {
     const start = (currentPage - 1) * rowsPerPage;
@@ -367,12 +387,14 @@ function RoutePricingTable() {
 
     {/* 🔥 Buttons on the right */}
     <div className="add-row-section">
-      <button className="btn-add-row" onClick={addRow}>
-        + Add Row
+      <button className="btn-add-row" onClick={addRow} aria-label="Add Row">
+        <PlusIcon />
+        <span>Add Row</span>
       </button>
       {pricingModel !== 'excess' && pricingModel !== 'minExcess' && (
-        <button className="btn-breakweight" onClick={addBreakweight}>
-          + Add Weight Column
+        <button className="btn-breakweight" onClick={addBreakweight} aria-label="Add Weight Column">
+          <PlusIcon />
+          <span>Add Weight Column</span>
         </button>
       )}
     </div>
@@ -466,6 +488,7 @@ function RoutePricingTable() {
                     menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
                     styles={{ menuPortal: base => ({ ...base, zIndex: 9999 }) }}
                     menuPosition="fixed"
+                    components={{ DropdownIndicator }}
                   />
                 </td>
                 <td className="td-destination">
@@ -480,6 +503,7 @@ function RoutePricingTable() {
                     menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
                     styles={{ menuPortal: base => ({ ...base, zIndex: 9999 }) }}
                     menuPosition="fixed"
+                    components={{ DropdownIndicator }}
                   />
                 </td>
                 {(pricingModel === 'excess' || pricingModel === 'minExcess') ? (
@@ -616,17 +640,19 @@ function RoutePricingTable() {
             <div className="test-controls">
               <div className="control-group">
                 <label>Select Route:</label>
-                <select
-                  value={selectedRouteId}
-                  onChange={(e) => setSelectedRouteId(parseInt(e.target.value))}
-                  className="route-selector"
-                >
-                  {routes.map(route => (
-                    <option key={route.id} value={route.id}>
-                      {route.origin} → {route.destination}
-                    </option>
-                  ))}
-                </select>
+                <Select
+                  className="react-select-container route-select-container"
+                  classNamePrefix="react-select"
+                  options={routeOptions}
+                  value={routeOptions.find(o => o.value === selectedRouteId) || null}
+                  onChange={(opt) => setSelectedRouteId(opt ? opt.value : null)}
+                  placeholder="Select route"
+                  components={{ DropdownIndicator }}
+                  isClearable={false}
+                  styles={{ menuPortal: base => ({ ...base, zIndex: 9999 }) }}
+                  menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
+                  menuPosition="fixed"
+                />
               </div>
               <div className="control-group">
                 <label>Test Weight (kg):</label>

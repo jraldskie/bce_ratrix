@@ -1046,6 +1046,16 @@
   font-weight: 700;
 }
 
+.btn-add-row span,
+.btn-breakweight span {
+  display: inline-block;
+}
+
+.btn-icon-svg {
+  margin-right: 8px;
+  display: inline-block;
+}
+
 .btn-delete {
   min-width: 85px;
   height: 36px;
