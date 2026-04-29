@@ -266,7 +266,7 @@ function RoutePricingTable() {
     }));
   }, [routes]);
 
-  const deleteColumn = useCallback(() => {
+  const deleteColumn = useCallback((columnIndex) => {
     if (pricingModel === 'excess' || pricingModel === 'minExcess') {
       return;
     }
@@ -275,10 +275,25 @@ function RoutePricingTable() {
       return;
     }
 
-    setRoutes(routes.map(route => ({
-      ...route,
-      rates: route.rates.slice(0, -1),
-    })));
+    setRoutes(routes.map(route => {
+      let newRates = route.rates.filter((_, idx) => idx !== columnIndex);
+      
+      // Cascade weights: if there's a column at the deleted position, update its minWeight
+      if (columnIndex < newRates.length && columnIndex > 0) {
+        const prevColumn = newRates[columnIndex - 1];
+        if (prevColumn) {
+          newRates[columnIndex] = {
+            ...newRates[columnIndex],
+            minWeight: prevColumn.maxWeight + 1,
+          };
+        }
+      }
+      
+      return {
+        ...route,
+        rates: newRates,
+      };
+    }));
   }, [routes, pricingModel]);
 
   const updateBracket = useCallback((rateIndex, field, value) => {
@@ -397,22 +412,34 @@ function RoutePricingTable() {
                 <>
                   {routes[0]?.rates.map((rate, idx) => (
                     <th key={idx} className="th-bracket">
-                      <div className="bracket-edit">
-                        <input
-                          type="number"
-                          value={rate.minWeight}
-                          onChange={(e) => updateBracket(idx, 'minWeight', e.target.value)}
-                          className="bracket-input"
-                          title="Min weight"
-                        />
-                        <span className="bracket-dash">-</span>
-                        <input
-                          type="number"
-                          value={rate.maxWeight}
-                          onChange={(e) => updateBracket(idx, 'maxWeight', e.target.value)}
-                          className="bracket-input"
-                          title="Max weight"
-                        />
+                      <div className="bracket-header-content">
+                        <div className="bracket-edit">
+                          <input
+                            type="number"
+                            value={rate.minWeight}
+                            onChange={(e) => updateBracket(idx, 'minWeight', e.target.value)}
+                            className="bracket-input"
+                            title="Min weight"
+                          />
+                          <span className="bracket-dash">-</span>
+                          <input
+                            type="number"
+                            value={rate.maxWeight}
+                            onChange={(e) => updateBracket(idx, 'maxWeight', e.target.value)}
+                            className="bracket-input"
+                            title="Max weight"
+                          />
+                        </div>
+                        {routes[0]?.rates?.length > 1 && (
+                          <button
+                            className="btn-delete-bracket-column"
+                            onClick={() => deleteColumn(idx)}
+                            title="Delete this column"
+                            type="button"
+                          >
+                            ×
+                          </button>
+                        )}
                       </div>
                     </th>
                   ))}
@@ -492,20 +519,21 @@ function RoutePricingTable() {
                       className="btn-action-danger"
                       onClick={() => deleteRow(route.id)}
                       disabled={routes.length === 1}
+                      aria-label="Delete this route"
                       title="Delete this route"
                     >
-                      Delete Row
-                    </button>
-                    {pricingModel !== 'excess' && pricingModel !== 'minExcess' && (
-                      <button
-                        className="btn-action-danger"
-                        onClick={deleteColumn}
-                        disabled={(routes[0]?.rates?.length || 0) <= 1}
-                        title="Delete the last column"
+                      <svg
+                        className="trash-icon"
+                        viewBox="0 0 24 24"
+                        role="img"
+                        aria-hidden="true"
                       >
-                        Delete Column
-                      </button>
-                    )}
+                        <path
+                          d="M9 3h6l1 2h4v2H4V5h4l1-2zm1 6h2v9h-2V9zm4 0h2v9h-2V9zM7 9h2v9H7V9z"
+                          fill="currentColor"
+                        />
+                      </svg>
+                    </button>
                   </div>
                 </td>
               </tr>
