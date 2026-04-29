@@ -201,7 +201,7 @@ function RoutePricingTable() {
     const newId = Math.max(...routes.map(r => r.id), 0) + 1;
     const sourceRates = routes[0]?.rates?.length
       ? routes[0].rates
-      : (pricingModel === 'fixed' ? DEFAULT_FIXED_RATES : DEFAULT_MULTI_BRACKET_RATES);
+      : ((pricingModel === 'fixed' || pricingModel === 'excess' || pricingModel === 'minExcess') ? DEFAULT_FIXED_RATES : DEFAULT_MULTI_BRACKET_RATES);
 
     const newRoute = {
       id: newId,
@@ -391,7 +391,7 @@ function RoutePricingTable() {
                     <div className="bracket-edit">
                       <input
                         type="number"
-                        value={routes[0]?.rates[0]?.minWeight || 1}
+                        value={routes[0]?.rates[0]?.minWeight ?? 1}
                         onChange={(e) => updateBracket(0, 'minWeight', e.target.value)}
                         className="bracket-input"
                         title="Min weight"
@@ -399,7 +399,7 @@ function RoutePricingTable() {
                       <span className="bracket-dash">-</span>
                       <input
                         type="number"
-                        value={routes[0]?.rates[0]?.maxWeight || 50}
+                        value={routes[0]?.rates[0]?.maxWeight ?? 0}
                         onChange={(e) => updateBracket(0, 'maxWeight', e.target.value)}
                         className="bracket-input"
                         title="Max weight"
