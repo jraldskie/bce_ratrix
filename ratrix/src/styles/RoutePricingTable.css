@@ -120,6 +120,21 @@
   box-shadow: 0 0 0 2px rgba(0, 36, 90, 0.3);
 }
 
+/* Hide number spinners in bracket/rate inputs so they look like plain fields */
+.bracket-input,
+.rate-cell {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.bracket-input::-webkit-outer-spin-button,
+.bracket-input::-webkit-inner-spin-button,
+.rate-cell::-webkit-outer-spin-button,
+.rate-cell::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
 .bracket-dash {
   color: white;
   font-weight: bold;
