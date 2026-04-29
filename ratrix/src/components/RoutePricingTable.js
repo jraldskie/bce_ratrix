@@ -259,7 +259,7 @@ function RoutePricingTable() {
           {
             minWeight: newMinWeight,
             maxWeight: newMaxWeight,
-            rate: lastRate.rate,
+            rate: 0,
           },
         ],
       };
@@ -496,14 +496,16 @@ function RoutePricingTable() {
                     >
                       Delete Row
                     </button>
-                    <button
-                      className="btn-action-danger"
-                      onClick={deleteColumn}
-                      disabled={pricingModel === 'excess' || pricingModel === 'minExcess' || (routes[0]?.rates?.length || 0) <= 1}
-                      title="Delete the last column"
-                    >
-                      Delete Column
-                    </button>
+                    {pricingModel !== 'excess' && pricingModel !== 'minExcess' && (
+                      <button
+                        className="btn-action-danger"
+                        onClick={deleteColumn}
+                        disabled={(routes[0]?.rates?.length || 0) <= 1}
+                        title="Delete the last column"
+                      >
+                        Delete Column
+                      </button>
+                    )}
                   </div>
                 </td>
               </tr>
