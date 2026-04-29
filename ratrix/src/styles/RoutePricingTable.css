@@ -1078,12 +1078,12 @@
 }
 
 .pricing-table thead {
-  background: #e2e2e2;
+  background: #00245A;
 }
 
 .pricing-table th {
-  color: #00245A;
-  background: #e2e2e2;
+  color: #ffffff;
+  background: #00245A;
   border-right: 1px solid #a9afb6;
   border-bottom: 1px solid #a9afb6;
   font-weight: 700;
@@ -1109,12 +1109,13 @@
   font-size: 1rem;
   font-weight: 800;
   letter-spacing: 0.01em;
+  background: #00245A;
   border-right: 0;
 }
 
 .th-breakweight {
   min-width: 140px;
-  background: #e2e2e2;
+  background: #00245A;
 }
 
 .th-action {
