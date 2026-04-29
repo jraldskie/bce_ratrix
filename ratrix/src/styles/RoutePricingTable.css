@@ -949,7 +949,7 @@
 
 .react-select__control--is-focused {
   border-color: #2e73ff;
-  box-shadow: 0 0 0 2px rgba(46,115,255,0.12);
+  box-shadow: 0 0 0 2px rgba(46,115,255,0.18);
 }
 
 .react-select__value-container {

@@ -461,7 +461,7 @@ function RoutePricingTable() {
                     options={locationOptions}
                     value={route.origin ? { value: route.origin, label: route.origin } : null}
                     onChange={(opt) => updateRoute(route.id, 'origin', opt ? opt.value : '')}
-                    placeholder="Select..."
+                    placeholder="Select Origin"
                     isClearable
                     menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
                     styles={{ menuPortal: base => ({ ...base, zIndex: 9999 }) }}
@@ -475,7 +475,7 @@ function RoutePricingTable() {
                     options={locationOptions}
                     value={route.destination ? { value: route.destination, label: route.destination } : null}
                     onChange={(opt) => updateRoute(route.id, 'destination', opt ? opt.value : '')}
-                    placeholder="Select..."
+                    placeholder="Select Destination"
                     isClearable
                     menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
                     styles={{ menuPortal: base => ({ ...base, zIndex: 9999 }) }}
