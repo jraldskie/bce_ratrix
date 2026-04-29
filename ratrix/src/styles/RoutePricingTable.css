@@ -454,6 +454,42 @@
     padding: 30px 20px;
   }
 
+  .pricing-header2 {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .pricing-controls-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .pricing-controls {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    width: 100%;
+  }
+
+  .search-field,
+  .model-selector {
+    width: 100%;
+  }
+
+  .add-row-section {
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .btn-add-row,
+  .btn-breakweight {
+    width: 100%;
+    max-width: 220px;
+    min-width: 0;
+  }
+
   .pricing-header {
     padding: 25px;
     margin-bottom: 25px;
@@ -576,6 +612,10 @@
     font-size: 0.75rem;
   }
 
+  .pricing-table {
+    min-width: 680px;
+  }
+
   .th-origin,
   .th-destination {
     min-width: 80px;
@@ -592,8 +632,17 @@
   }
 
   .btn-add-row {
-    padding: 8px 14px;
+    max-width: none;
+    padding: 0 14px;
     font-size: 0.8rem;
+    height: 40px;
+  }
+
+  .btn-breakweight {
+    max-width: none;
+    padding: 0 14px;
+    font-size: 0.75rem;
+    height: 40px;
   }
 
   .scenario-header {

@@ -183,7 +183,8 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: 30px;
+  min-height: 30px;
+  padding: 0 16px;
   background: linear-gradient(135deg, #082760 0%, #0f2f6e 100%);
   border-top: 3px solid #c99a25;
   color: #fff;
@@ -204,10 +205,21 @@
 @media (max-width: 768px) {
   .header-content {
     padding: 0 14px;
+    gap: 10px;
+  }
+
+  .menu-toggle {
+    width: 40px;
+    height: 40px;
   }
 
   .app-title {
     font-size: 0.84rem;
+  }
+
+  .brand-eyebrow {
+    font-size: 0.64rem;
+    letter-spacing: 0.16em;
   }
 
   .main-content {
@@ -215,13 +227,48 @@
   }
 
   .sidebar-menu {
-    width: min(280px, 86vw);
+    width: min(320px, 92vw);
+    top: 72px;
+    bottom: 0;
+  }
+
+  .menu-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .close-menu {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .menu-list a {
+    padding: 14px 16px 14px 30px;
+    font-size: 0.95rem;
   }
 }
 
 @media (max-width: 480px) {
   .header-content {
-    gap: 12px;
+    gap: 8px;
+    padding: 0 10px;
+  }
+
+  .menu-toggle {
+    width: 38px;
+    height: 38px;
   }
 
   .brand-eyebrow {
@@ -230,10 +277,36 @@
 
   .app-title {
     font-size: 0.76rem;
+    letter-spacing: 0.04em;
   }
 
   .main-content {
     padding-left: 10px;
     padding-right: 10px;
+  }
+
+  .app-footer {
+    min-height: 36px;
+    padding: 6px 10px;
+    font-size: 0.68rem;
+    text-align: center;
+    line-height: 1.2;
+    white-space: normal;
+  }
+
+  .sidebar-menu {
+    width: 100vw;
+    border-radius: 0;
+    top: 72px;
+    bottom: 30px;
+  }
+
+  .menu-header {
+    padding: 16px 12px 10px;
+  }
+
+  .menu-list a {
+    font-size: 0.92rem;
+    padding: 15px 14px 15px 30px;
   }
 }
