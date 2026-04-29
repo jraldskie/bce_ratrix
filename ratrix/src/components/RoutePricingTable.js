@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
-import { PHILIPPINES_LOCATIONS, fetchPhilippinesLocations } from '../utils/locations';
+import { fetchPhilippinesLocations } from '../utils/locations';
 import {
   calculateFixedBracketPricing,
   calculateFlatBracketPricing,
@@ -91,7 +91,7 @@ function RoutePricingTable() {
   const [testWeight, setTestWeight] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(5);
-  const [locations, setLocations] = useState(PHILIPPINES_LOCATIONS);
+  const [locations, setLocations] = useState([]);
 
   const totalPages = useMemo(
     () => Math.max(1, Math.ceil(routes.length / rowsPerPage)),

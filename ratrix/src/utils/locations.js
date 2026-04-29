@@ -1,76 +1,3 @@
-// Philippine Locations for shipping
-export const PHILIPPINES_LOCATIONS = [
-  'Manila',
-  'Quezon City',
-  'Caloocan',
-  'Cebu',
-  'Davao',
-  'Zamboanga',
-  'Iloilo',
-  'Cagayan de Oro',
-  'Bacolod',
-  'Cavite',
-  'Laguna',
-  'Bulacan',
-  'Antipolo',
-  'Las Piñas',
-  'Makati',
-  'Pasay',
-  'Marikina',
-  'Paranaque',
-  'Taguig',
-  'Albay',
-  'Baguio',
-  'Ilocos Sur',
-  'Vigan',
-  'Pangasinan',
-  'Pampanga',
-  'Nueva Ecija',
-  'Batangas',
-  'Cavite',
-  'Tagaytay',
-  'Bicol',
-  'Naga',
-  'Sorsogon',
-  'Albay',
-  'Camarines Sur',
-  'Camarines Norte',
-  'Marinduque',
-  'Romblon',
-  'Oriental Mindoro',
-  'Occidental Mindoro',
-  'Palawan',
-  'Coron',
-  'Puerto Princesa',
-  'Siquijor',
-  'Negros Oriental',
-  'Dumaguete',
-  'Negros Occidental',
-  'Aklan',
-  'Capiz',
-  'Antique',
-  'Guimaras',
-  'Misamis Occidental',
-  'Misamis Oriental',
-  'Lanao del Norte',
-  'Lanao del Sur',
-  'Marawi',
-  'Maguindanao',
-  'Cotabato',
-  'General Santos',
-  'South Cotabato',
-  'Sultan Kudarat',
-  'Sarangani',
-  'Surigao del Norte',
-  'Surigao del Sur',
-  'Butuan',
-  'Agusan del Norte',
-  'Agusan del Sur',
-  'Dinagat Islands',
-  'Camiguin',
-  'Bangui',
-];
-
 const PSGC_LOCATION_ENDPOINTS = [
   'https://psgc.gitlab.io/api/cities/',
   'https://psgc.gitlab.io/api/municipalities/',
@@ -96,8 +23,8 @@ export const fetchPhilippinesLocations = async () => {
       a.localeCompare(b)
     );
 
-    return uniqueLocations.length > 0 ? uniqueLocations : PHILIPPINES_LOCATIONS;
+    return uniqueLocations;
   } catch (error) {
-    return PHILIPPINES_LOCATIONS;
+    return [];
   }
 };
