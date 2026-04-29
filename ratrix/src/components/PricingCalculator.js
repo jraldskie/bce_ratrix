@@ -214,11 +214,6 @@ function PricingCalculator() {
 
   return (
     <div className="pricing-calculator">
-      <div className="calculator-header">
-        <h1>Shipping Pricing Calculator</h1>
-        <p>Philippines Freight Rate Computation</p>
-      </div>
-
       <div className="calculator-content">
         {/* Header Information */}
         <div className="header-section">
