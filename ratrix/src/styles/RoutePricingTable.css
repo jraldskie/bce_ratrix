@@ -1205,6 +1205,35 @@
   color: #6e747d;
 }
 
+.bracket-header-content {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: nowrap;
+  padding-right: 18px;
+}
+
+.btn-delete-bracket-column {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 14px;
+  height: 14px;
+  font-size: 1rem;
+  line-height: 1;
+  z-index: 2;
+}
+
+.btn-delete-bracket-column:hover {
+  transform: translateY(-50%) scale(1.1);
+}
+
+.btn-delete-bracket-column:active {
+  transform: translateY(-50%) scale(0.95);
+}
+
 .btn-breakweight,
 .btn-add-row {
   background: linear-gradient(135deg, #102a56 0%, #173a72 100%);
