@@ -1,33 +1,47 @@
 import { useState } from 'react';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import {
+  faChartPie,
+  faCircleInfo,
+  faBarsStaggered,
+  faXmark,
+} from '@fortawesome/free-solid-svg-icons';
 import './App.css';
 import RoutePricingTable from './components/RoutePricingTable';
 
 const sidebarItems = [
-  'Pricing Model',
-  'About',
+  {
+    label: 'Pricing Model',
+    icon: faChartPie,
+    href: '#pricing-workspace',
+  },
+  {
+    label: 'About',
+    icon: faCircleInfo,
+    href: '#pricing-workspace',
+  },
 ];
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const menuToggleIcon = menuOpen ? faXmark : faBarsStaggered;
 
   const toggleMenu = () => {
     setMenuOpen(!menuOpen);
-  };
-
-  const closeMenu = () => {
-    setMenuOpen(false);
   };
 
   return (
     <div className={`App ${menuOpen ? 'menu-open' : ''}`}>
       <header className="app-header">
         <div className="header-content">
-          <button className="menu-toggle" onClick={toggleMenu} aria-label="Toggle menu">
-            <span className="hamburger">
-              <span></span>
-              <span></span>
-              <span></span>
-            </span>
+          <button
+            className="menu-toggle mobile-toggle"
+            onClick={toggleMenu}
+            aria-label="Toggle sidebar"
+            aria-expanded={menuOpen}
+            aria-controls="app-sidebar"
+          >
+            <FontAwesomeIcon icon={menuToggleIcon} className="menu-toggle-icon" />
           </button>
           <div className="brand-lockup">
             <div className="brand-copy">
@@ -38,15 +52,32 @@ function App() {
         </div>
       </header>
 
-      <nav className={`sidebar-menu ${menuOpen ? 'open' : ''}`} aria-label="Pricing models">
+      <nav
+        id="app-sidebar"
+        className={`sidebar-menu ${menuOpen ? 'open' : ''}`}
+        aria-label="Pricing models"
+      >
         <div className="menu-header">
           <h2>Menu</h2>
-          <button className="close-menu" onClick={closeMenu} aria-label="Close menu">×</button>
+          <button
+            className="menu-toggle sidebar-toggle"
+            onClick={toggleMenu}
+            aria-label="Toggle sidebar"
+            aria-expanded={menuOpen}
+            aria-controls="app-sidebar"
+          >
+            <FontAwesomeIcon icon={menuToggleIcon} className="menu-toggle-icon" />
+          </button>
         </div>
         <ul className="menu-list">
           {sidebarItems.map((item) => (
-            <li key={item}>
-              <a href="#pricing-workspace">{item}</a>
+            <li key={item.label}>
+              <a href={item.href} title={item.label} aria-label={item.label}>
+                <span className="menu-item-icon" aria-hidden="true">
+                  <FontAwesomeIcon icon={item.icon} />
+                </span>
+                <span className="menu-item-label">{item.label}</span>
+              </a>
             </li>
           ))}
         </ul>
