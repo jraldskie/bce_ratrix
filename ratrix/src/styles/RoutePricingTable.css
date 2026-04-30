@@ -136,11 +136,11 @@
   font-size: 0.9rem;
   font-weight: 500;
   background: white;
-  color: #a9afb6;
+  color: #7b8087;
   cursor: pointer;
   transition: all 0.2s ease;
   appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23002745' d='M0 0l6 8 6-8z'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%237b8087' d='M0 0l6 8 6-8z'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 8px center;
   padding-right: 28px;
@@ -1220,13 +1220,32 @@
   box-shadow: 0 0 0 2px rgba(46,115,255,0.18);
 }
 
-.react-select__value-container {
-  padding: 6px 10px;
+.react-select__placeholder {
+  color: #7b8087;
+  font-weight: 500;
 }
 
 .react-select__single-value {
   color: #00245A;
   font-weight: 500;
+}
+
+.react-select__indicator-separator {
+  background-color: #ccd4de;
+}
+
+.react-select__dropdown-indicator {
+  color: #7b8087;
+  padding-left: 8px;
+  padding-right: 8px;
+}
+
+.react-select__dropdown-indicator:hover {
+  color: #5f666f;
+}
+
+.react-select__value-container {
+  padding: 6px 10px;
 }
 
 .react-select__menu {
