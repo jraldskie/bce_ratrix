@@ -404,7 +404,6 @@ function RoutePricingTable() {
       <div className="pricing-header2">
         <div>
           <h1 className="pricing-title">{activeModel?.name || 'Bracket Pricing'}</h1>
-          <div className="pricing-desc">{activeModel?.scenario || ''}</div>
         </div>
       </div>
       {/* Main Layout: Config + Table */}
