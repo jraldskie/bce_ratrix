@@ -399,7 +399,7 @@ function RoutePricingTable() {
           </div>
           {/* Freight Mode */}
           <div className="config-section">
-            <label className="config-label">FREIGHT MODE</label>
+            <label className="config-label">Freight Mode:</label>
             <div className="freight-mode-buttons">
               <button
                 className={`freight-icon-btn ${freightMode === 'air' ? 'active' : ''}`}
@@ -427,7 +427,7 @@ function RoutePricingTable() {
 
           {/* Service Mode */}
           <div className="config-section">
-            <label className="config-label">SERVICE MODE</label>
+            <label className="config-label">Service Mode:</label>
             <select
               className="config-select"
               value={serviceMode}
@@ -442,7 +442,7 @@ function RoutePricingTable() {
 
           {/* Charge Basis */}
           <div className="config-section">
-            <label className="config-label">CHARGE BASIS</label>
+            <label className="config-label">Charge Basis:</label>
             <select
               className="config-select"
               value={chargeBasis}
@@ -456,7 +456,7 @@ function RoutePricingTable() {
 
           {/* Charge Option (Pricing Model) */}
           <div className="config-section">
-            <label className="config-label">CHARGE OPTION</label>
+            <label className="config-label">Charge Option:</label>
             <select
               className="config-select"
               value={pricingModel}
@@ -472,7 +472,7 @@ function RoutePricingTable() {
 
           {/* Charge Code */}
           <div className="config-section">
-            <label className="config-label">CHARGE CODE</label>
+            <label className="config-label">Charge Code:</label>
             <div className="charge-code-display">
               <input
                 type="text"

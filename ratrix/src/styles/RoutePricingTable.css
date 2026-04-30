@@ -44,10 +44,10 @@
 
 .config-header h3 {
   margin: 0;
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: #00245A;
-  letter-spacing: 0.5px;
+  color: #102a56;
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -57,12 +57,10 @@
 
 .config-label {
   display: block;
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-size: 0.9rem;
+  font-weight: 600;
   color: #00245A;
   margin-bottom: 8px;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
 }
 
 /* Freight Mode Buttons */
