@@ -4,6 +4,7 @@ import {
   faChartPie,
   faCircleInfo,
   faCalculator,
+  faMoon,
   faBarsStaggered,
   faChevronLeft,
 } from '@fortawesome/free-solid-svg-icons';
@@ -57,6 +58,15 @@ function App() {
               <span className="brand-eyebrow">Boss Cargo Express</span>
               <h1 className="app-title">Ratrix Calculator</h1>
             </div>
+          </div>
+          <div className="header-actions">
+            <button
+              className="darkmode-button"
+              aria-label="Dark mode (no-op)"
+              title="Dark mode (no-op)"
+            >
+              <FontAwesomeIcon icon={faMoon} className="darkmode-icon" />
+            </button>
           </div>
         </div>
       </header>

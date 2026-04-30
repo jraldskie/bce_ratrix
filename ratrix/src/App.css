@@ -59,6 +59,34 @@
   flex: 0 0 44px;
 }
 
+.header-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.darkmode-button {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.06);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.darkmode-button:hover {
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.darkmode-icon {
+  color: #f5d27f;
+  font-size: 1.05rem;
+}
+
 .brand-copy {
   display: flex;
   flex-direction: column;
