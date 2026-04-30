@@ -1586,3 +1586,197 @@
     padding: 14px;
   }
 }
+
+/* Final mobile overrides to keep the pricing workspace readable on phones */
+@media (max-width: 768px) {
+  .route-pricing-container {
+    min-height: auto;
+    padding: 12px 0 8px;
+  }
+
+  .pricing-layout-wrapper {
+    gap: 14px;
+  }
+
+  .config-panel {
+    padding: 16px 14px;
+    border-radius: 10px;
+  }
+
+  .freight-mode-buttons {
+    gap: 8px;
+  }
+
+  .freight-icon-btn {
+    min-height: 72px;
+    padding: 10px 6px;
+  }
+
+  .pricing-controls-row {
+    align-items: stretch;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .add-row-section {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .btn-add-row,
+  .btn-breakweight {
+    width: 100%;
+    max-width: none;
+    height: 40px;
+    padding: 0 12px;
+    font-size: 0.82rem;
+    justify-content: center;
+  }
+
+  .pricing-table {
+    min-width: 640px;
+  }
+
+  .workspace-grid {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .formula-table .label {
+    width: 96px;
+    font-size: 0.72rem;
+  }
+
+  .formula-table td {
+    padding: 12px 10px;
+  }
+
+  .table-pagination {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 480px) {
+  .route-pricing-container {
+    padding: 10px 0 6px;
+  }
+
+  .pricing-title {
+    font-size: 1.75rem;
+    line-height: 1.15;
+  }
+
+  .pricing-desc {
+    font-size: 0.95rem;
+    line-height: 1.35;
+  }
+
+  .config-panel {
+    padding: 14px 12px;
+  }
+
+  .config-section {
+    margin-bottom: 16px;
+  }
+
+  .config-label {
+    font-size: 0.85rem;
+    margin-bottom: 6px;
+  }
+
+  .freight-mode-buttons {
+    gap: 6px;
+  }
+
+  .freight-icon-btn {
+    min-height: 64px;
+    padding: 8px 4px;
+    border-radius: 8px;
+  }
+
+  .freight-icon {
+    font-size: 1.4rem;
+  }
+
+  .freight-label {
+    font-size: 0.72rem;
+  }
+
+  .search-field label,
+  .model-selector label {
+    font-size: 0.84rem;
+  }
+
+  .search-field input,
+  .model-selector select,
+  .route-selector,
+  .weight-input {
+    min-height: 38px;
+    padding: 8px 10px;
+    font-size: 0.85rem;
+  }
+
+  .pricing-controls-row {
+    margin-bottom: 10px;
+    gap: 10px;
+  }
+
+  .pricing-table {
+    min-width: 560px;
+  }
+
+  .th-origin,
+  .th-destination {
+    min-width: 120px;
+  }
+
+  .th-bracket {
+    min-width: 110px;
+  }
+
+  .th-action,
+  .td-action {
+    min-width: 72px;
+  }
+
+  .btn-action-danger {
+    width: 32px;
+    height: 32px;
+  }
+
+  .table-pagination {
+    margin: 6px 0 10px;
+  }
+
+  .pagination-nav,
+  .pagination-page {
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+  }
+
+  .scenario-section .test-section {
+    margin: 10px 10px 0;
+  }
+
+  .scenario-content {
+    margin: 0 10px 10px;
+    padding: 12px;
+  }
+
+  .formula-table td {
+    padding: 10px 8px;
+  }
+
+  .formula-table .label {
+    width: 88px;
+  }
+
+  .formula-table .total-row .value {
+    font-size: 1.05rem;
+  }
+}

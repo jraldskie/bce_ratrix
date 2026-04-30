@@ -2,6 +2,13 @@
   --sidebar-collapsed-width: 68px;
   --sidebar-expanded-width: 220px;
   --sidebar-current-width: var(--sidebar-collapsed-width);
+  --sidebar-bg-start: #12306f;
+  --sidebar-bg-end: #0d2458;
+  --sidebar-text: #eaf0ff;
+  --sidebar-text-muted: #b8c4e6;
+  --sidebar-hover-bg: rgba(255, 255, 255, 0.08);
+  --sidebar-active-accent: #c99a25;
+  --sidebar-icon-accent: #e3b54a;
   min-height: 100vh;
   background: linear-gradient(180deg, #f5f8fc 0%, #eef3fb 100%);
   color: #102a56;
@@ -120,8 +127,8 @@
   left: 0;
   bottom: 0;
   width: var(--sidebar-current-width);
-  background: linear-gradient(180deg, #0a2b63 0%, #092456 100%);
-  color: #fff;
+  background: linear-gradient(180deg, var(--sidebar-bg-start) 0%, var(--sidebar-bg-end) 100%);
+  color: var(--sidebar-text);
   transform: translateX(0);
   transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   z-index: 1100;
@@ -140,7 +147,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 18px 14px 12px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid rgba(184, 196, 230, 0.22);
 }
 
 .menu-header h2 {
@@ -165,7 +172,7 @@
   align-items: center;
   gap: 12px;
   padding: 12px 14px;
-  color: rgba(255, 255, 255, 0.88);
+  color: var(--sidebar-text);
   text-decoration: none;
   font-size: 0.9rem;
   white-space: nowrap;
@@ -179,7 +186,7 @@
   align-items: center;
   justify-content: center;
   font-size: 1rem;
-  color: rgba(255, 255, 255, 0.9);
+  color: var(--sidebar-text-muted);
   flex: 0 0 28px;
 }
 
@@ -190,11 +197,20 @@
 }
 
 .menu-list a:hover {
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--sidebar-hover-bg);
 }
 
 .menu-list a:hover .menu-item-icon {
-  color: #C68A00;
+  color: var(--sidebar-icon-accent);
+}
+
+.menu-list a.active {
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: inset 3px 0 0 var(--sidebar-active-accent);
+}
+
+.menu-list a.active .menu-item-icon {
+  color: var(--sidebar-active-accent);
 }
 
 .App.menu-open .menu-item-label {
@@ -277,17 +293,45 @@
     padding: 86px 14px 44px;
   }
 
+  /* Mobile: sidebar becomes full-height overlay covering header/footer */
   .sidebar-menu {
-    width: min(280px, 82vw);
-    top: 72px;
+    width: min(320px, 92vw);
+    top: 0;
     bottom: 0;
+    height: 100vh;
     transform: translateX(-100%);
-    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    border-radius: 0 18px 18px 0;
+    transition: transform 0.26s cubic-bezier(0.2, 0, 0, 1);
+    border-radius: 0;
   }
 
   .App.menu-open .sidebar-menu {
     transform: translateX(0);
+  }
+
+  /* show the sidebar close button on mobile */
+  .sidebar-toggle {
+    display: inline-flex;
+  }
+
+  /* prevent background scroll when menu open */
+  .App.menu-open {
+    overflow: hidden;
+  }
+
+  /* Backdrop behind the sidebar on mobile */
+  .backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.46);
+    z-index: 1050;
+    opacity: 0;
+    transition: opacity 0.22s ease;
+    pointer-events: none;
+  }
+
+  .App.menu-open .backdrop {
+    opacity: 1;
+    pointer-events: auto;
   }
 
   .menu-header {
@@ -305,6 +349,39 @@
   .menu-item-label {
     opacity: 1;
     transform: translateX(0);
+  }
+
+  /* Mobile-specific sidebar behaviors */
+  .sidebar-menu {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: env(safe-area-inset-bottom, 20px);
+    padding-top: env(safe-area-inset-top, 12px);
+  }
+
+  /* Make menu items taller and more tappable on mobile */
+  .menu-list a {
+    padding: 16px 18px;
+    font-size: 1rem;
+  }
+
+  /* Place close button more prominent and large enough for touch */
+  .menu-header .menu-toggle-icon {
+    font-size: 1.25rem;
+    color: var(--sidebar-text);
+  }
+
+  /* Ensure header remains visible above content under overlay */
+  .sidebar-menu .menu-header {
+    position: sticky;
+    top: 0;
+    background: linear-gradient(180deg, var(--sidebar-bg-start) 0%, var(--sidebar-bg-end) 100%);
+    z-index: 1110;
+  }
+
+  /* Slight inset for the menu content so the left border accent shows */
+  .menu-list {
+    padding-left: 6px;
   }
 }
 

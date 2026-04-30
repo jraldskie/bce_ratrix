@@ -14,6 +14,7 @@ const sidebarItems = [
     label: 'Pricing Model',
     icon: faChartPie,
     href: '#pricing-workspace',
+    active: true,
   },
   {
     label: 'About',
@@ -28,6 +29,10 @@ function App() {
 
   const toggleMenu = () => {
     setMenuOpen(!menuOpen);
+  };
+  
+  const closeMenu = () => {
+    setMenuOpen(false);
   };
 
   return (
@@ -72,7 +77,13 @@ function App() {
         <ul className="menu-list">
           {sidebarItems.map((item) => (
             <li key={item.label}>
-              <a href={item.href} title={item.label} aria-label={item.label}>
+              <a
+                href={item.href}
+                title={item.label}
+                aria-label={item.label}
+                aria-current={item.active ? 'page' : undefined}
+                className={item.active ? 'active' : ''}
+              >
                 <span className="menu-item-icon" aria-hidden="true">
                   <FontAwesomeIcon icon={item.icon} />
                 </span>
@@ -90,6 +101,15 @@ function App() {
       <footer className="app-footer">
         Boss Cargo Express - Ratrix Calculator © 2026
       </footer>
+      
+      {menuOpen && (
+        <div
+          className="backdrop"
+          role="button"
+          aria-hidden="false"
+          onClick={closeMenu}
+        />
+      )}
     </div>
   );
 }
