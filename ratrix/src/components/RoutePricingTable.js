@@ -456,48 +456,63 @@ function RoutePricingTable() {
           {/* Service Mode */}
           <div className="config-section">
             <label className="config-label">Service Mode:</label>
-            <select
-              className={`config-select ${serviceMode ? 'has-value' : ''}`}
-              value={serviceMode}
-              onChange={(e) => setServiceMode(e.target.value)}
-            >
-              <option value="" disabled hidden>Select Service Mode</option>
-              <option value="port-to-port">PORT TO PORT</option>
-              <option value="port-to-door">PORT TO DOOR</option>
-              <option value="door-to-port">DOOR TO PORT</option>
-              <option value="door-to-door">DOOR TO DOOR</option>
-            </select>
+            <Select
+              className="react-select-container config-select-dropdown"
+              classNamePrefix="react-select"
+              options={[
+                { value: 'port-to-port', label: 'PORT TO PORT' },
+                { value: 'port-to-door', label: 'PORT TO DOOR' },
+                { value: 'door-to-port', label: 'DOOR TO PORT' },
+                { value: 'door-to-door', label: 'DOOR TO DOOR' },
+              ]}
+              value={serviceMode ? { value: serviceMode, label: serviceMode.replace(/-/g, ' ').toUpperCase() } : null}
+              onChange={opt => setServiceMode(opt ? opt.value : '')}
+              placeholder="Select Service Mode"
+              isClearable
+              components={{ DropdownIndicator }}
+              styles={{ menuPortal: base => ({ ...base, zIndex: 9999 }) }}
+              menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
+              menuPosition="fixed"
+            />
           </div>
 
           {/* Charge Basis */}
           <div className="config-section">
             <label className="config-label">Charge Basis:</label>
-            <select
-              className={`config-select ${chargeBasis ? 'has-value' : ''}`}
-              value={chargeBasis}
-              onChange={(e) => setChargeBasis(e.target.value)}
-            >
-              <option value="" disabled hidden>Select Charge Basis</option>
-              <option value="kilo">Kilo</option>
-              <option value="cbm">CBM (Cubic Meter)</option>
-            </select>
+            <Select
+              className="react-select-container config-select-dropdown"
+              classNamePrefix="react-select"
+              options={[
+                { value: 'kilo', label: 'Kilo' },
+                { value: 'cbm', label: 'CBM (Cubic Meter)' },
+              ]}
+              value={chargeBasis ? { value: chargeBasis, label: chargeBasis === 'kilo' ? 'Kilo' : 'CBM (Cubic Meter)' } : null}
+              onChange={opt => setChargeBasis(opt ? opt.value : '')}
+              placeholder="Select Charge Basis"
+              isClearable
+              components={{ DropdownIndicator }}
+              styles={{ menuPortal: base => ({ ...base, zIndex: 9999 }) }}
+              menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
+              menuPosition="fixed"
+            />
           </div>
 
           {/* Charge Option (Pricing Model) */}
           <div className="config-section">
             <label className="config-label">Charge Option:</label>
-            <select
-              className={`config-select ${pricingModel ? 'has-value' : ''}`}
-              value={pricingModel}
-              onChange={(e) => setPricingModel(e.target.value)}
-            >
-              <option value="" disabled hidden>Select Charge Option</option>
-              {PRICING_MODELS.map(model => (
-                <option key={model.id} value={model.id}>
-                  {model.name}
-                </option>
-              ))}
-            </select>
+            <Select
+              className="react-select-container config-select-dropdown"
+              classNamePrefix="react-select"
+              options={PRICING_MODELS.map(model => ({ value: model.id, label: model.name }))}
+              value={pricingModel ? PRICING_MODELS.map(model => ({ value: model.id, label: model.name })).find(opt => opt.value === pricingModel) : null}
+              onChange={opt => setPricingModel(opt ? opt.value : '')}
+              placeholder="Select Charge Option"
+              isClearable
+              components={{ DropdownIndicator }}
+              styles={{ menuPortal: base => ({ ...base, zIndex: 9999 }) }}
+              menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
+              menuPosition="fixed"
+            />
           </div>
 
           {/* Charge Code */}
