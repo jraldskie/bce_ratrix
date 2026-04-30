@@ -497,12 +497,12 @@ function RoutePricingTable() {
             <div className="add-row-section">
               <button className="btn-add-row" onClick={addRow} aria-label="Add Row">
                 <PlusIcon />
-                <span>Add Row</span>
+                <span>Add Route</span>
               </button>
               {pricingModel !== 'excess' && pricingModel !== 'minExcess' && (
                 <button className="btn-breakweight" onClick={addBreakweight} aria-label="Add Weight Column">
                   <PlusIcon />
-                  <span>Break Weight</span>
+                  <span>Add Weighted Column</span>
                 </button>
               )}
             </div>
