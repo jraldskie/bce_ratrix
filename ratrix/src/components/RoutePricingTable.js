@@ -157,6 +157,12 @@ function RoutePricingTable() {
     label: `${r.origin || '—'} → ${r.destination || '—'}`,
   })), [routes]);
 
+  // Custom filter function for location search
+  const filterOption = (option, inputValue) => {
+    if (!inputValue) return true;
+    return option.label.toLowerCase().startsWith(inputValue.toLowerCase());
+  };
+
   const ChevronDownIcon = () => (
     <FontAwesomeIcon icon={faChevronDown} style={{ color: '#6e747d' }} />
   );
@@ -604,6 +610,8 @@ function RoutePricingTable() {
                         onChange={(opt) => updateRoute(route.id, 'origin', opt ? opt.value : '')}
                         placeholder="Select Origin"
                         isClearable
+                        isSearchable={true}
+                        filterOption={filterOption}
                         menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
                         styles={{ menuPortal: base => ({ ...base, zIndex: 9999 }) }}
                         menuPosition="fixed"
@@ -619,6 +627,8 @@ function RoutePricingTable() {
                         onChange={(opt) => updateRoute(route.id, 'destination', opt ? opt.value : '')}
                         placeholder="Select Destination"
                         isClearable
+                        isSearchable={true}
+                        filterOption={filterOption}
                         menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
                         styles={{ menuPortal: base => ({ ...base, zIndex: 9999 }) }}
                         menuPosition="fixed"
