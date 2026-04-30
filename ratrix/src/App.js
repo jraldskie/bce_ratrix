@@ -4,7 +4,7 @@ import {
   faChartPie,
   faCircleInfo,
   faBarsStaggered,
-  faXmark,
+  faChevronLeft,
 } from '@fortawesome/free-solid-svg-icons';
 import './App.css';
 import RoutePricingTable from './components/RoutePricingTable';
@@ -25,7 +25,7 @@ const sidebarItems = [
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const menuToggleIcon = menuOpen ? faXmark : faBarsStaggered;
+  const menuToggleIcon = menuOpen ? faChevronLeft : faBarsStaggered;
 
   const toggleMenu = () => {
     setMenuOpen(!menuOpen);

@@ -1,6 +1,6 @@
 .App {
-  --sidebar-collapsed-width: 68px;
-  --sidebar-expanded-width: 220px;
+  --sidebar-collapsed-width: 58px;
+  --sidebar-expanded-width: 240px;
   --sidebar-current-width: var(--sidebar-collapsed-width);
   --sidebar-bg-start: #12306f;
   --sidebar-bg-end: #0d2458;
@@ -111,7 +111,7 @@
 }
 
 .menu-toggle-icon {
-  font-size: 1.35rem;
+  font-size: 1rem;
   color: #ffffff;
   transition: transform 0.2s ease, color 0.2s ease;
 }
@@ -145,8 +145,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 18px 14px 12px;
+  gap: 6px;
+  padding: 14px 16px 10px;
   border-bottom: 1px solid rgba(184, 196, 230, 0.22);
 }
 
@@ -170,11 +170,11 @@
 .menu-list a {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
+  gap: 8px;
+  padding: 10px 13px;
   color: var(--sidebar-text);
   text-decoration: none;
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   white-space: nowrap;
   line-height: 1.25;
 }
