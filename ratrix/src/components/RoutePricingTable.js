@@ -111,7 +111,15 @@ function RoutePricingTable() {
       : serviceMode === 'door-to-port' ? 'D2P' 
       : 'D2D';
     const chargeBasisCode = chargeBasis === 'kilo' ? 'Kilo' : chargeBasis === 'cbm' ? 'CBM' : 'Unit';
-    const pricingModelCode = pricingModel === 'fixed' ? 'Fixed' : pricingModel === 'flat' ? 'Flat' : 'Other';
+    const pricingModelCode = 
+      pricingModel === 'fixed' ? 'Fixed' 
+      : pricingModel === 'flat' ? 'Flat'
+      : pricingModel === 'cumulative' ? 'Cumulative'
+      : pricingModel === 'minFixed' ? 'MinFixed'
+      : pricingModel === 'minCumulative' ? 'MinCumulative'
+      : pricingModel === 'excess' ? 'Excess'
+      : pricingModel === 'minExcess' ? 'MinExcess'
+      : 'Other';
     return `${freightModeCode}_${serviceModeCode}_${chargeBasisCode}_${pricingModelCode}`;
   }, [freightMode, serviceMode, chargeBasis, pricingModel]);
 
