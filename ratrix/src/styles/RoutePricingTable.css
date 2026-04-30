@@ -69,23 +69,40 @@
 /* Freight Mode Buttons */
 .freight-mode-buttons {
   display: flex;
-  gap: 8px;
-  justify-content: space-around;
+  gap: 12px;
+  justify-content: space-between;
 }
 
 .freight-icon-btn {
-  width: 50px;
-  height: 50px;
+  flex: 1;
+  min-width: 0;
   border: 2px solid #E0E7F1;
   background: #F8FAFC;
-  border-radius: 8px;
-  font-size: 1.5rem;
+  border-radius: 10px;
   cursor: pointer;
   transition: all 0.2s ease;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 0;
+  padding: 12px 8px;
+  gap: 8px;
+  min-height: 88px;
+}
+
+.freight-icon {
+  font-size: 1.8rem;
+  color: #00245A;
+  display: block;
+}
+
+.freight-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #00245A;
+  text-align: center;
+  line-height: 1.2;
+  white-space: normal;
 }
 
 .freight-icon-btn:hover {
@@ -99,6 +116,15 @@
   border-color: #C68A00;
   background: linear-gradient(135deg, #FFF8E6 0%, #FFF0D9 100%);
   box-shadow: 0 0 0 3px rgba(198, 138, 0, 0.1);
+}
+
+.freight-icon-btn.active .freight-icon {
+  color: #C68A00;
+}
+
+.freight-icon-btn.active .freight-label {
+  color: #C68A00;
+  font-weight: 700;
 }
 
 /* Config Select */

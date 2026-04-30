@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useMemo, useEffect } from 'react';
 import Select, { components as RSComponents } from 'react-select';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPlus, faChevronDown } from '@fortawesome/free-solid-svg-icons';
+import { faPlus, faChevronDown, faPlane, faTruck, faShip } from '@fortawesome/free-solid-svg-icons';
 import { fetchPhilippinesLocations } from '../utils/locations';
 import {
   calculateFixedBracketPricing,
@@ -404,23 +404,26 @@ function RoutePricingTable() {
               <button
                 className={`freight-icon-btn ${freightMode === 'air' ? 'active' : ''}`}
                 onClick={() => setFreightMode('air')}
-                title="Air"
+                title="Air Freight"
               >
-                ✈️
+                <FontAwesomeIcon icon={faPlane} className="freight-icon" />
+                <span className="freight-label">Air</span>
               </button>
               <button
                 className={`freight-icon-btn ${freightMode === 'land' ? 'active' : ''}`}
                 onClick={() => setFreightMode('land')}
-                title="Land"
+                title="Land Freight"
               >
-                🚚
+                <FontAwesomeIcon icon={faTruck} className="freight-icon" />
+                <span className="freight-label">Land</span>
               </button>
               <button
                 className={`freight-icon-btn ${freightMode === 'sea' ? 'active' : ''}`}
                 onClick={() => setFreightMode('sea')}
-                title="Sea"
+                title="Sea Freight"
               >
-                🚢
+                <FontAwesomeIcon icon={faShip} className="freight-icon" />
+                <span className="freight-label">Sea</span>
               </button>
             </div>
           </div>
