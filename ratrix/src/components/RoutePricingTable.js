@@ -92,6 +92,7 @@ function RoutePricingTable() {
 
   const [selectedRouteId, setSelectedRouteId] = useState(1);
   const [testWeight, setTestWeight] = useState('');
+  const [roundingMode, setRoundingMode] = useState('exact');
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const [locations, setLocations] = useState([]);
@@ -167,29 +168,38 @@ function RoutePricingTable() {
     [routes, selectedRouteId]
   );
 
-  const bracketInfo = useMemo(() => {
-    if (!selectedRoute || !testWeight) return null;
-    const weight = parseFloat(testWeight);
-    if (isNaN(weight)) return null;
+  const shouldRoundOffWeight = roundingMode === 'round';
 
-    let bracket = selectedRoute.rates.find(
-      r => weight >= r.minWeight && weight <= r.maxWeight
+  const parsedWeight = useMemo(() => {
+    if (!testWeight) return null;
+    const parsedWeight = parseFloat(testWeight);
+    if (isNaN(parsedWeight)) return null;
+    return parsedWeight;
+  }, [testWeight]);
+
+  const computedWeight = useMemo(() => {
+    if (parsedWeight === null) return null;
+    return shouldRoundOffWeight ? Math.round(parsedWeight) : parsedWeight;
+  }, [parsedWeight, shouldRoundOffWeight]);
+
+  const bracketMatchWeight = useMemo(() => {
+    if (parsedWeight === null) return null;
+    return shouldRoundOffWeight ? Math.round(parsedWeight) : Math.floor(parsedWeight);
+  }, [parsedWeight, shouldRoundOffWeight]);
+
+  const bracketInfo = useMemo(() => {
+    if (!selectedRoute || bracketMatchWeight === null) return null;
+
+    const bracket = selectedRoute.rates.find(
+      r => bracketMatchWeight >= r.minWeight && bracketMatchWeight <= r.maxWeight
     );
 
-    if (!bracket) {
-      const roundedUpWeight = Math.ceil(weight);
-      bracket = selectedRoute.rates.find(
-        r => roundedUpWeight >= r.minWeight && roundedUpWeight <= r.maxWeight
-      );
-    }
-
-    return bracket ? { weight, bracket } : null;
-  }, [selectedRoute, testWeight]);
+    return bracket ? { weight: bracketMatchWeight, bracket } : null;
+  }, [selectedRoute, bracketMatchWeight]);
 
   const calculatedTotal = useMemo(() => {
-    if (!selectedRoute || !testWeight) return 0;
-    const weight = parseFloat(testWeight);
-    if (isNaN(weight)) return 0;
+    if (!selectedRoute || computedWeight === null) return 0;
+    const weight = computedWeight;
 
     switch (pricingModel) {
       case 'fixed':
@@ -197,13 +207,13 @@ function RoutePricingTable() {
         return calculateFixedBracketPricing(weight, bracketInfo.bracket.rate);
 
       case 'flat':
-        return calculateFlatBracketPricing(weight, selectedRoute.rates);
+        return calculateFlatBracketPricing(bracketMatchWeight, selectedRoute.rates, shouldRoundOffWeight);
 
       case 'cumulative':
         return calculateCumulativeBracketPricing(weight, selectedRoute.rates);
 
       case 'minFixed': {
-        return calculateMinimumFixedBracketPricing(weight, selectedRoute.rates);
+        return calculateMinimumFixedBracketPricing(bracketMatchWeight, selectedRoute.rates, shouldRoundOffWeight);
       }
 
       case 'minCumulative': {
@@ -221,7 +231,7 @@ function RoutePricingTable() {
       default:
         return 0;
     }
-  }, [selectedRoute, testWeight, pricingModel, bracketInfo]);
+  }, [selectedRoute, computedWeight, bracketMatchWeight, pricingModel, bracketInfo, shouldRoundOffWeight]);
 
   const activeModel = useMemo(
     () => PRICING_MODELS.find(model => model.id === pricingModel),
@@ -665,6 +675,31 @@ function RoutePricingTable() {
                   className="weight-input"
                 />
               </div>
+              <div className="control-group">
+                <label>Computation Mode:</label>
+                <div className="rounding-options">
+                  <label className={`rounding-option ${roundingMode === 'exact' ? 'active' : ''}`}>
+                    <input
+                      type="radio"
+                      name="rounding-mode"
+                      value="exact"
+                      checked={roundingMode === 'exact'}
+                      onChange={(e) => setRoundingMode(e.target.value)}
+                    />
+                    <span>Exact (No round off)</span>
+                  </label>
+                  <label className={`rounding-option ${roundingMode === 'round' ? 'active' : ''}`}>
+                    <input
+                      type="radio"
+                      name="rounding-mode"
+                      value="round"
+                      checked={roundingMode === 'round'}
+                      onChange={(e) => setRoundingMode(e.target.value)}
+                    />
+                    <span>Round off weight (.5 up, .4 down)</span>
+                  </label>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -687,7 +722,8 @@ function RoutePricingTable() {
                 <td className="label">Sample:</td>
                 <td className="value">
                   {(() => {
-                    const weight = parseFloat(testWeight) || 0;
+                    const weight = computedWeight || 0;
+                    const displayWeight = computedWeight ?? testWeight;
 
                     if (!selectedRoute || weight <= 0) {
                       return '—';
@@ -696,12 +732,12 @@ function RoutePricingTable() {
                     switch (pricingModel) {
                       case 'fixed':
                         return bracketInfo
-                          ? `${testWeight} × ${formatPrice(bracketInfo.bracket.rate)}`
+                          ? `${displayWeight} × ${formatPrice(bracketInfo.bracket.rate)}`
                           : '—';
 
                       case 'flat':
                         return bracketInfo
-                          ? `Flat rate for ${testWeight}kg in ${bracketInfo.bracket.minWeight}-${bracketInfo.bracket.maxWeight} range`
+                          ? `Flat rate for ${displayWeight}kg in ${bracketInfo.bracket.minWeight}-${bracketInfo.bracket.maxWeight} range`
                           : '—';
 
                       case 'cumulative': {

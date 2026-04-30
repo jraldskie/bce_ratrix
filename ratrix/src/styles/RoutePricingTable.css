@@ -378,6 +378,51 @@
   box-shadow: 0 0 0 3px rgba(0, 36, 90, 0.1);
 }
 
+.rounding-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+}
+
+.rounding-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #CCD4E0;
+  border-radius: 8px;
+  background: #FFFFFF;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 0.9rem;
+  color: #374151;
+  font-weight: 500;
+}
+
+.rounding-option:hover {
+  border-color: #97A9C4;
+  background: #F7FAFF;
+}
+
+.rounding-option.active {
+  border-color: #00245A;
+  background: linear-gradient(135deg, #F2F7FF 0%, #ECF3FF 100%);
+  box-shadow: 0 0 0 2px rgba(0, 36, 90, 0.12);
+}
+
+.rounding-option input[type="radio"] {
+  margin: 0;
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  accent-color: #00245A;
+}
+
+.rounding-option span {
+  line-height: 1.25;
+}
+
 /* Formula Section */
 .formula-section {
   background: white;
@@ -577,6 +622,10 @@
   }
 
   .test-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .rounding-options {
     grid-template-columns: 1fr;
   }
 
