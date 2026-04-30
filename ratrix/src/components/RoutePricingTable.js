@@ -80,12 +80,12 @@ const DEFAULT_MULTI_BRACKET_RATES = [
 
 function RoutePricingTable() {
   // Configuration Panel State
-  const [freightMode, setFreightMode] = useState('air');
-  const [serviceMode, setServiceMode] = useState('port-to-port');
-  const [chargeBasis, setChargeBasis] = useState('kilo');
+  const [freightMode, setFreightMode] = useState('');
+  const [serviceMode, setServiceMode] = useState('');
+  const [chargeBasis, setChargeBasis] = useState('');
 
   // Pricing Model State
-  const [pricingModel, setPricingModel] = useState('fixed');
+  const [pricingModel, setPricingModel] = useState('');
   const [routes, setRoutes] = useState([
     {
       id: 1,
@@ -105,12 +105,15 @@ function RoutePricingTable() {
 
   // Generate Charge Code
   const chargeCode = useMemo(() => {
+    if (!freightMode || !serviceMode || !chargeBasis || !pricingModel) {
+      return '---';
+    }
     const freightModeCode = freightMode === 'air' ? 'Air' : freightMode === 'land' ? 'Land' : 'Sea';
     const serviceModeCode = serviceMode === 'port-to-port' ? 'P2P' 
       : serviceMode === 'port-to-door' ? 'P2D' 
       : serviceMode === 'door-to-port' ? 'D2P' 
       : 'D2D';
-    const chargeBasisCode = chargeBasis === 'kilo' ? 'Kilo' : chargeBasis === 'cbm' ? 'CBM' : 'Unit';
+    const chargeBasisCode = chargeBasis === 'kilo' ? 'Kilo' : 'CBM';
     const pricingModelCode = 
       pricingModel === 'fixed' ? 'Fixed' 
       : pricingModel === 'flat' ? 'Flat'
@@ -446,10 +449,11 @@ function RoutePricingTable() {
           <div className="config-section">
             <label className="config-label">Service Mode:</label>
             <select
-              className="config-select"
+              className={`config-select ${serviceMode ? 'has-value' : ''}`}
               value={serviceMode}
               onChange={(e) => setServiceMode(e.target.value)}
             >
+              <option value="" disabled hidden>Select Service Mode</option>
               <option value="port-to-port">PORT TO PORT</option>
               <option value="port-to-door">PORT TO DOOR</option>
               <option value="door-to-port">DOOR TO PORT</option>
@@ -461,13 +465,13 @@ function RoutePricingTable() {
           <div className="config-section">
             <label className="config-label">Charge Basis:</label>
             <select
-              className="config-select"
+              className={`config-select ${chargeBasis ? 'has-value' : ''}`}
               value={chargeBasis}
               onChange={(e) => setChargeBasis(e.target.value)}
             >
+              <option value="" disabled hidden>Select Charge Basis</option>
               <option value="kilo">Kilo</option>
               <option value="cbm">CBM (Cubic Meter)</option>
-              <option value="unit">Unit</option>
             </select>
           </div>
 
@@ -475,10 +479,11 @@ function RoutePricingTable() {
           <div className="config-section">
             <label className="config-label">Charge Option:</label>
             <select
-              className="config-select"
+              className={`config-select ${pricingModel ? 'has-value' : ''}`}
               value={pricingModel}
               onChange={(e) => setPricingModel(e.target.value)}
             >
+              <option value="" disabled hidden>Select Charge Option</option>
               {PRICING_MODELS.map(model => (
                 <option key={model.id} value={model.id}>
                   {model.name}

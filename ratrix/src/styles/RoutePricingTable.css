@@ -136,7 +136,7 @@
   font-size: 0.9rem;
   font-weight: 500;
   background: white;
-  color: #00245A;
+  color: #a9afb6;
   cursor: pointer;
   transition: all 0.2s ease;
   appearance: none;
@@ -144,6 +144,22 @@
   background-repeat: no-repeat;
   background-position: right 8px center;
   padding-right: 28px;
+}
+
+.config-select option {
+  color: #00245A;
+}
+
+.config-select option[value=""] {
+  color: #a9afb6;
+}
+
+.config-select:not([value=""]) {
+  color: #00245A;
+}
+
+.config-select.has-value {
+  color: #00245A;
 }
 
 .config-select:hover {
