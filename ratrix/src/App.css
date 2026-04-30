@@ -46,6 +46,19 @@
   min-width: 0;
 }
 
+.brand-icon {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--sidebar-icon-accent);
+  font-size: 1.1rem;
+  flex: 0 0 44px;
+}
+
 .brand-copy {
   display: flex;
   flex-direction: column;

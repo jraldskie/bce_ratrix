@@ -3,6 +3,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import {
   faChartPie,
   faCircleInfo,
+  faCalculator,
   faBarsStaggered,
   faChevronLeft,
 } from '@fortawesome/free-solid-svg-icons';
@@ -49,6 +50,9 @@ function App() {
             <FontAwesomeIcon icon={menuToggleIcon} className="menu-toggle-icon" />
           </button>
           <div className="brand-lockup">
+            <span className="brand-icon" aria-hidden="true">
+              <FontAwesomeIcon icon={faCalculator} />
+            </span>
             <div className="brand-copy">
               <span className="brand-eyebrow">Boss Cargo Express</span>
               <h1 className="app-title">Ratrix Calculator</h1>
