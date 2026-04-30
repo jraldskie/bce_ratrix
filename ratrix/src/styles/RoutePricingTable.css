@@ -7,12 +7,153 @@
 .route-pricing-container {
   width: 100%;
   background: linear-gradient(135deg, #f5f7fa 0%, #f0f2f5 100%);
-  padding: 40px 40px;
+  padding: 20px 20px;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   min-height: 100vh;
   box-sizing: border-box;
 }
 
+/* Layout with Config Panel */
+.pricing-layout-wrapper {
+  display: flex;
+  gap: 20px;
+  width: 100%;
+  align-items: flex-start;
+  margin-top: 0;
+  /* Remove any default margin to align top */
+}
+
+.config-panel {
+  width: 320px;
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 36, 90, 0.12);
+  padding: 24px 20px;
+  height: fit-content;
+  position: sticky;
+  top: 0; /* Align with table header */
+  border: 1px solid #E8EDF2;
+  margin-top: 0;
+}
+
+.config-header {
+  margin-bottom: 24px;
+  border-bottom: 2px solid #E8EDF2;
+  padding-bottom: 12px;
+}
+
+.config-header h3 {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #00245A;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.config-section {
+  margin-bottom: 20px;
+}
+
+.config-label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #00245A;
+  margin-bottom: 8px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+/* Freight Mode Buttons */
+.freight-mode-buttons {
+  display: flex;
+  gap: 8px;
+  justify-content: space-around;
+}
+
+.freight-icon-btn {
+  width: 50px;
+  height: 50px;
+  border: 2px solid #E0E7F1;
+  background: #F8FAFC;
+  border-radius: 8px;
+  font-size: 1.5rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.freight-icon-btn:hover {
+  border-color: #00245A;
+  background: #EEF3FF;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0, 36, 90, 0.1);
+}
+
+.freight-icon-btn.active {
+  border-color: #C68A00;
+  background: linear-gradient(135deg, #FFF8E6 0%, #FFF0D9 100%);
+  box-shadow: 0 0 0 3px rgba(198, 138, 0, 0.1);
+}
+
+/* Config Select */
+.config-select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #a9afb6;
+  border-radius: 5px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  background: white;
+  color: #00245A;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23002745' d='M0 0l6 8 6-8z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  padding-right: 28px;
+}
+
+.config-select:hover {
+  border-color: #C68A00;
+  background-color: #F5F8FC;
+}
+
+.config-select:focus {
+  outline: none;
+  border-color: #00245A;
+  box-shadow: 0 0 0 3px rgba(0, 36, 90, 0.1);
+}
+
+/* Charge Code Display */
+.charge-code-display {
+  position: relative;
+}
+
+.charge-code-input {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #a9afb6;
+  border-radius: 5px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: #F8FAFC;
+  color: #00245A;
+  text-align: center;
+  font-family: 'Courier New', monospace;
+  cursor: default;
+}
+
+.content-panel {
+  flex: 1;
+  min-width: 0;
+  margin-top: 0;
+}
 
 /* Pricing Table */
 .pricing-table-wrapper {
@@ -26,6 +167,7 @@
   z-index: 1;
   border: 1px solid #E8EDF2;
   -webkit-overflow-scrolling: touch;
+  margin-top: 0;
 }
 
 /* Scrollbar Styling */
@@ -477,6 +619,16 @@
 
 /* Responsive Design */
 @media (max-width: 1024px) {
+  .pricing-layout-wrapper {
+    flex-direction: column;
+  }
+
+  .config-panel {
+    width: 100%;
+    position: static;
+    margin-bottom: 20px;
+  }
+
   .pricing-table-wrapper {
     overflow-x: auto;
   }
@@ -750,21 +902,30 @@
   font-weight: 1000; /* slightly lighter for cleaner look */
 }
 
+
 .pricing-header2 {
+  width: 100%;
+  margin-bottom: 0;
   display: flex;
-  justify-content: space-between;
-  align-items: stretch; /* important */
-  margin-bottom: 20px;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
-.hero-description {
-  margin: 8px 0 0;
-  font-size: 0.95rem;
-  line-height: 1.5;
-  color: #5c6777;
+.pricing-title {
+  font-size: 2.1rem;
+  font-weight: 800;
+  color: #00245A;
+  margin: 0 0 2px 0;
+  letter-spacing: 0.5px;
+}
 
-  white-space: nowrap;   /* force 1 line */
-  max-width: none;       /* 🔥 remove limit */
+.pricing-desc {
+  font-size: 1.08rem;
+  color: #5c6777;
+  margin-bottom: 0;
+  margin-top: 2px;
+  font-weight: 500;
+  line-height: 1.5;
 }
 
 
@@ -778,9 +939,14 @@
 .pricing-controls-row {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-end;
   gap: 28px;
   margin-bottom: 22px;
+}
+
+.content-panel {
+  display: flex;
+  flex-direction: column;
 }
 
 .search-field {

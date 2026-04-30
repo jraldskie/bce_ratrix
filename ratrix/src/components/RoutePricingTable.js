@@ -79,6 +79,12 @@ const DEFAULT_MULTI_BRACKET_RATES = [
 ];
 
 function RoutePricingTable() {
+  // Configuration Panel State
+  const [freightMode, setFreightMode] = useState('air');
+  const [serviceMode, setServiceMode] = useState('port-to-port');
+  const [chargeBasis, setChargeBasis] = useState('kilo');
+
+  // Pricing Model State
   const [pricingModel, setPricingModel] = useState('fixed');
   const [routes, setRoutes] = useState([
     {
@@ -96,6 +102,18 @@ function RoutePricingTable() {
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const [locations, setLocations] = useState([]);
+
+  // Generate Charge Code
+  const chargeCode = useMemo(() => {
+    const freightModeCode = freightMode === 'air' ? 'Air' : freightMode === 'land' ? 'Land' : 'Sea';
+    const serviceModeCode = serviceMode === 'port-to-port' ? 'P2P' 
+      : serviceMode === 'port-to-door' ? 'P2D' 
+      : serviceMode === 'door-to-port' ? 'D2P' 
+      : 'D2D';
+    const chargeBasisCode = chargeBasis === 'kilo' ? 'Kilo' : chargeBasis === 'cbm' ? 'CBM' : 'Unit';
+    const pricingModelCode = pricingModel === 'fixed' ? 'Fixed' : pricingModel === 'flat' ? 'Flat' : 'Other';
+    return `${freightModeCode}_${serviceModeCode}_${chargeBasisCode}_${pricingModelCode}`;
+  }, [freightMode, serviceMode, chargeBasis, pricingModel]);
 
   const totalPages = useMemo(
     () => Math.max(1, Math.ceil(routes.length / rowsPerPage)),
@@ -365,455 +383,537 @@ function RoutePricingTable() {
 
   return (
     <div className="route-pricing-container" id="pricing-workspace">
-        {/* 🔥 TOP: Title + Description */}
-  <div className="pricing-header2">
-    <div className="hero-copy">
-      <h2>{activeModel?.name || 'Pricing Model Calculator'}</h2>
-      <p className="hero-description">
-        {activeModel?.scenario || 'Select a pricing model to preview the route calculation layout.'}
-      </p>
-    </div>
-  </div>
-
-  {/* 🔥 SECOND ROW: Controls + Buttons */}
-  <div className="pricing-controls-row">
-
-    <div className="pricing-controls">
-      <div className="model-selector">
-        <label htmlFor="pricing-model-select">Select Pricing Model</label>
-        <select
-          id="pricing-model-select"
-          value={pricingModel}
-          onChange={(e) => setPricingModel(e.target.value)}
-        >
-          {PRICING_MODELS.map(model => (
-            <option key={model.id} value={model.id}>
-              {model.name}
-            </option>
-          ))}
-        </select>
+      {/* Title and Description above all */}
+      <div className="pricing-header2">
+        <div>
+          <h1 className="pricing-title">{activeModel?.name || 'Bracket Pricing'}</h1>
+          <div className="pricing-desc">{activeModel?.scenario || ''}</div>
+        </div>
       </div>
-    </div>
+      {/* Main Layout: Config + Table */}
+      <div className="pricing-layout-wrapper">
+        {/* LEFT PANEL: Configuration */}
+        <div className="config-panel">
+          <div className="config-header">
+            <h3>CONFIGURATION</h3>
+          </div>
+          {/* Freight Mode */}
+          <div className="config-section">
+            <label className="config-label">FREIGHT MODE</label>
+            <div className="freight-mode-buttons">
+              <button
+                className={`freight-icon-btn ${freightMode === 'air' ? 'active' : ''}`}
+                onClick={() => setFreightMode('air')}
+                title="Air"
+              >
+                ✈️
+              </button>
+              <button
+                className={`freight-icon-btn ${freightMode === 'land' ? 'active' : ''}`}
+                onClick={() => setFreightMode('land')}
+                title="Land"
+              >
+                🚚
+              </button>
+              <button
+                className={`freight-icon-btn ${freightMode === 'sea' ? 'active' : ''}`}
+                onClick={() => setFreightMode('sea')}
+                title="Sea"
+              >
+                🚢
+              </button>
+            </div>
+          </div>
 
-    {/* 🔥 Buttons on the right */}
-    <div className="add-row-section">
-      <button className="btn-add-row" onClick={addRow} aria-label="Add Row">
-        <PlusIcon />
-        <span>Add Row</span>
-      </button>
-      {pricingModel !== 'excess' && pricingModel !== 'minExcess' && (
-        <button className="btn-breakweight" onClick={addBreakweight} aria-label="Add Weight Column">
-          <PlusIcon />
-          <span>Add Weight Column</span>
-        </button>
-      )}
-    </div>
+          {/* Service Mode */}
+          <div className="config-section">
+            <label className="config-label">SERVICE MODE</label>
+            <select
+              className="config-select"
+              value={serviceMode}
+              onChange={(e) => setServiceMode(e.target.value)}
+            >
+              <option value="port-to-port">PORT TO PORT</option>
+              <option value="port-to-door">PORT TO DOOR</option>
+              <option value="door-to-port">DOOR TO PORT</option>
+              <option value="door-to-door">DOOR TO DOOR</option>
+            </select>
+          </div>
 
-</div>
+          {/* Charge Basis */}
+          <div className="config-section">
+            <label className="config-label">CHARGE BASIS</label>
+            <select
+              className="config-select"
+              value={chargeBasis}
+              onChange={(e) => setChargeBasis(e.target.value)}
+            >
+              <option value="kilo">Kilo</option>
+              <option value="cbm">CBM (Cubic Meter)</option>
+              <option value="unit">Unit</option>
+            </select>
+          </div>
 
-      <div className="pricing-table-wrapper">
-        <table className="pricing-table">
-          <thead>
-            <tr>
-              <th className="th-origin" rowSpan={2}>Origin</th>
-              <th className="th-destination" rowSpan={2}>Destination</th>
-              <th className="th-model-group" colSpan={bracketColumnCount}>{activeModel?.name || 'Rate Table'}</th>
-              <th className="th-action" rowSpan={2}>Action</th>
-            </tr>
-            <tr>
-              {(pricingModel === 'excess' || pricingModel === 'minExcess') ? (
-                <>
-                  <th className="th-bracket">
-                    <div className="bracket-edit">
-                      <input
-                        type="number"
-                        value={routes[0]?.rates[0]?.minWeight ?? ''}
-                        onChange={(e) => updateBracket(0, 'minWeight', e.target.value)}
-                        className="bracket-input"
-                        title="Min weight"
-                      />
-                      <span className="bracket-dash">-</span>
-                      <input
-                        type="number"
-                        value={routes[0]?.rates[0]?.maxWeight ?? ''}
-                        onChange={(e) => updateBracket(0, 'maxWeight', e.target.value)}
-                        className="bracket-input"
-                        title="Max weight"
-                      />
-                    </div>
-                  </th>
-                  <th className="th-bracket">Excess</th>
-                </>
-              ) : (
-                <>
-                  {routes[0]?.rates.map((rate, idx) => (
-                    <th key={idx} className="th-bracket">
-                      <div className="bracket-header-content">
+          {/* Charge Option (Pricing Model) */}
+          <div className="config-section">
+            <label className="config-label">CHARGE OPTION</label>
+            <select
+              className="config-select"
+              value={pricingModel}
+              onChange={(e) => setPricingModel(e.target.value)}
+            >
+              {PRICING_MODELS.map(model => (
+                <option key={model.id} value={model.id}>
+                  {model.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Charge Code */}
+          <div className="config-section">
+            <label className="config-label">CHARGE CODE</label>
+            <div className="charge-code-display">
+              <input
+                type="text"
+                className="charge-code-input"
+                value={chargeCode}
+                readOnly
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* RIGHT PANEL: Main Content */}
+        <div className="content-panel">
+          {/* 🔥 SECOND ROW: Controls + Buttons */}
+          <div className="pricing-controls-row">
+
+            <div className="pricing-controls">
+              {/* Model selector moved to config panel */}
+            </div>
+
+            {/* 🔥 Buttons on the right */}
+            <div className="add-row-section">
+              <button className="btn-add-row" onClick={addRow} aria-label="Add Row">
+                <PlusIcon />
+                <span>Add Row</span>
+              </button>
+              {pricingModel !== 'excess' && pricingModel !== 'minExcess' && (
+                <button className="btn-breakweight" onClick={addBreakweight} aria-label="Add Weight Column">
+                  <PlusIcon />
+                  <span>Break Weight</span>
+                </button>
+              )}
+            </div>
+
+          </div>
+
+          <div className="pricing-table-wrapper">
+            <table className="pricing-table">
+              <thead>
+                <tr>
+                  <th className="th-origin" rowSpan={2}>Origin</th>
+                  <th className="th-destination" rowSpan={2}>Destination</th>
+                  <th className="th-model-group" colSpan={bracketColumnCount}>{activeModel?.name || 'Rate Table'}</th>
+                  <th className="th-action" rowSpan={2}>Action</th>
+                </tr>
+                <tr>
+                  {(pricingModel === 'excess' || pricingModel === 'minExcess') ? (
+                    <>
+                      <th className="th-bracket">
                         <div className="bracket-edit">
                           <input
                             type="number"
-                            value={rate.minWeight === '' ? '' : rate.minWeight}
-                            onChange={(e) => updateBracket(idx, 'minWeight', e.target.value)}
+                            value={routes[0]?.rates[0]?.minWeight ?? ''}
+                            onChange={(e) => updateBracket(0, 'minWeight', e.target.value)}
                             className="bracket-input"
                             title="Min weight"
                           />
                           <span className="bracket-dash">-</span>
                           <input
                             type="number"
-                            value={rate.maxWeight === '' ? '' : rate.maxWeight}
-                            onChange={(e) => updateBracket(idx, 'maxWeight', e.target.value)}
+                            value={routes[0]?.rates[0]?.maxWeight ?? ''}
+                            onChange={(e) => updateBracket(0, 'maxWeight', e.target.value)}
                             className="bracket-input"
                             title="Max weight"
                           />
                         </div>
-                        {routes[0]?.rates?.length > 1 && (
-                          <button
-                            className="btn-delete-bracket-column"
-                            onClick={() => deleteColumn(idx)}
-                            title="Delete this column"
-                            type="button"
+                      </th>
+                      <th className="th-bracket">Excess</th>
+                    </>
+                  ) : (
+                    <>
+                      {routes[0]?.rates.map((rate, idx) => (
+                        <th key={idx} className="th-bracket">
+                          <div className="bracket-header-content">
+                            <div className="bracket-edit">
+                              <input
+                                type="number"
+                                value={rate.minWeight === '' ? '' : rate.minWeight}
+                                onChange={(e) => updateBracket(idx, 'minWeight', e.target.value)}
+                                className="bracket-input"
+                                title="Min weight"
+                              />
+                              <span className="bracket-dash">-</span>
+                              <input
+                                type="number"
+                                value={rate.maxWeight === '' ? '' : rate.maxWeight}
+                                onChange={(e) => updateBracket(idx, 'maxWeight', e.target.value)}
+                                className="bracket-input"
+                                title="Max weight"
+                              />
+                            </div>
+                            {routes[0]?.rates?.length > 1 && (
+                              <button
+                                className="btn-delete-bracket-column"
+                                onClick={() => deleteColumn(idx)}
+                                title="Delete this column"
+                                type="button"
+                              >
+                                ×
+                              </button>
+                            )}
+                          </div>
+                        </th>
+                      ))}
+                    </>
+                  )}
+                </tr>
+              </thead>
+              <tbody>
+                {paginatedRoutes.length > 0 ? paginatedRoutes.map((route) => (
+                  <tr key={route.id} className="route-row">
+                    <td className="td-origin">
+                      <Select
+                        className="react-select-container"
+                        classNamePrefix="react-select"
+                        options={locationOptions}
+                        value={route.origin ? { value: route.origin, label: route.origin } : null}
+                        onChange={(opt) => updateRoute(route.id, 'origin', opt ? opt.value : '')}
+                        placeholder="Select Origin"
+                        isClearable
+                        menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
+                        styles={{ menuPortal: base => ({ ...base, zIndex: 9999 }) }}
+                        menuPosition="fixed"
+                        components={{ DropdownIndicator }}
+                      />
+                    </td>
+                    <td className="td-destination">
+                      <Select
+                        className="react-select-container"
+                        classNamePrefix="react-select"
+                        options={locationOptions}
+                        value={route.destination ? { value: route.destination, label: route.destination } : null}
+                        onChange={(opt) => updateRoute(route.id, 'destination', opt ? opt.value : '')}
+                        placeholder="Select Destination"
+                        isClearable
+                        menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
+                        styles={{ menuPortal: base => ({ ...base, zIndex: 9999 }) }}
+                        menuPosition="fixed"
+                        components={{ DropdownIndicator }}
+                      />
+                    </td>
+                    {(pricingModel === 'excess' || pricingModel === 'minExcess') ? (
+                      <>
+                        <td className="td-rate">
+                          <input
+                            type="number"
+                            step="0.01"
+                            value={route.rates[0]?.rate === '' ? '' : route.rates[0]?.rate}
+                            onChange={(e) => updateRate(route.id, 0, 'rate', e.target.value)}
+                            className="rate-cell"
+                          />
+                        </td>
+                        <td className="td-rate">
+                          <input
+                            type="number"
+                            step="0.01"
+                            value={route.excessRate === '' ? '' : route.excessRate}
+                            onChange={(e) => updateRoute(route.id, 'excessRate', e.target.value)}
+                            className="rate-cell"
+                          />
+                        </td>
+                      </>
+                    ) : (
+                      <>
+                        {route.rates.map((rate, rateIdx) => (
+                          <td key={rateIdx} className="td-rate">
+                            <input
+                              type="number"
+                              step="0.01"
+                              value={rate.rate === '' ? '' : rate.rate}
+                              onChange={(e) => updateRate(route.id, rateIdx, 'rate', e.target.value)}
+                              className="rate-cell"
+                            />
+                          </td>
+                        ))}
+                      </>
+                    )}
+                    <td className="td-action">
+                      <div className="row-actions">
+                        <button
+                          className="btn-action-danger"
+                          onClick={() => deleteRow(route.id)}
+                          disabled={routes.length === 1}
+                          aria-label="Delete this route"
+                          title="Delete this route"
+                        >
+                          <svg
+                            className="trash-icon"
+                            viewBox="0 0 24 24"
+                            role="img"
+                            aria-hidden="true"
                           >
-                            ×
-                          </button>
-                        )}
+                            <path
+                              d="M9 3h6l1 2h4v2H4V5h4l1-2zm1 6h2v9h-2V9zm4 0h2v9h-2V9zM7 9h2v9H7V9z"
+                              fill="currentColor"
+                            />
+                          </svg>
+                        </button>
                       </div>
-                    </th>
-                  ))}
-                </>
-              )}
-            </tr>
-          </thead>
-          <tbody>
-            {paginatedRoutes.length > 0 ? paginatedRoutes.map((route) => (
-              <tr key={route.id} className="route-row">
-                <td className="td-origin">
-                  <Select
-                    className="react-select-container"
-                    classNamePrefix="react-select"
-                    options={locationOptions}
-                    value={route.origin ? { value: route.origin, label: route.origin } : null}
-                    onChange={(opt) => updateRoute(route.id, 'origin', opt ? opt.value : '')}
-                    placeholder="Select Origin"
-                    isClearable
-                    menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
-                    styles={{ menuPortal: base => ({ ...base, zIndex: 9999 }) }}
-                    menuPosition="fixed"
-                    components={{ DropdownIndicator }}
-                  />
-                </td>
-                <td className="td-destination">
-                  <Select
-                    className="react-select-container"
-                    classNamePrefix="react-select"
-                    options={locationOptions}
-                    value={route.destination ? { value: route.destination, label: route.destination } : null}
-                    onChange={(opt) => updateRoute(route.id, 'destination', opt ? opt.value : '')}
-                    placeholder="Select Destination"
-                    isClearable
-                    menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
-                    styles={{ menuPortal: base => ({ ...base, zIndex: 9999 }) }}
-                    menuPosition="fixed"
-                    components={{ DropdownIndicator }}
-                  />
-                </td>
-                {(pricingModel === 'excess' || pricingModel === 'minExcess') ? (
-                  <>
-                    <td className="td-rate">
-                      <input
-                        type="number"
-                        step="0.01"
-                        value={route.rates[0]?.rate === '' ? '' : route.rates[0]?.rate}
-                        onChange={(e) => updateRate(route.id, 0, 'rate', e.target.value)}
-                        className="rate-cell"
-                      />
                     </td>
-                    <td className="td-rate">
-                      <input
-                        type="number"
-                        step="0.01"
-                        value={route.excessRate === '' ? '' : route.excessRate}
-                        onChange={(e) => updateRoute(route.id, 'excessRate', e.target.value)}
-                        className="rate-cell"
-                      />
+                  </tr>
+                )) : (
+                  <tr className="empty-row">
+                    <td colSpan={pricingModel === 'excess' || pricingModel === 'minExcess' ? 6 : 7}>
+                      No routes available.
                     </td>
-                  </>
-                ) : (
-                  <>
-                    {route.rates.map((rate, rateIdx) => (
-                      <td key={rateIdx} className="td-rate">
-                        <input
-                          type="number"
-                          step="0.01"
-                          value={rate.rate === '' ? '' : rate.rate}
-                          onChange={(e) => updateRate(route.id, rateIdx, 'rate', e.target.value)}
-                          className="rate-cell"
-                        />
-                      </td>
-                    ))}
-                  </>
+                  </tr>
                 )}
-                <td className="td-action">
-                  <div className="row-actions">
-                    <button
-                      className="btn-action-danger"
-                      onClick={() => deleteRow(route.id)}
-                      disabled={routes.length === 1}
-                      aria-label="Delete this route"
-                      title="Delete this route"
-                    >
-                      <svg
-                        className="trash-icon"
-                        viewBox="0 0 24 24"
-                        role="img"
-                        aria-hidden="true"
-                      >
-                        <path
-                          d="M9 3h6l1 2h4v2H4V5h4l1-2zm1 6h2v9h-2V9zm4 0h2v9h-2V9zM7 9h2v9H7V9z"
-                          fill="currentColor"
-                        />
-                      </svg>
-                    </button>
-                  </div>
-                </td>
-              </tr>
-            )) : (
-              <tr className="empty-row">
-                <td colSpan={pricingModel === 'excess' || pricingModel === 'minExcess' ? 6 : 7}>
-                  No routes available.
-                </td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="table-pagination">
-        <button
-          type="button"
-          className="pagination-nav"
-          onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
-          disabled={currentPage === 1}
-          aria-label="Previous page"
-        >
-          ‹
-        </button>
-
-        <div className="pagination-pages">
-          {visiblePageNumbers.map((item, idx) =>
-            item === 'ellipsis' ? (
-              <span key={`ellipsis-${idx}`} className="pagination-ellipsis">...</span>
-            ) : (
-              <button
-                key={`page-${item}`}
-                type="button"
-                className={`pagination-page ${currentPage === item ? 'active' : ''}`}
-                onClick={() => setCurrentPage(item)}
-              >
-                {item}
-              </button>
-            )
-          )}
-        </div>
-
-        <button
-          type="button"
-          className="pagination-nav"
-          onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
-          disabled={currentPage === totalPages}
-          aria-label="Next page"
-        >
-          ›
-        </button>
-
-        <label className="pagination-size" htmlFor="rows-per-page">
-          <select
-            id="rows-per-page"
-            value={rowsPerPage}
-            onChange={(e) => {
-              setRowsPerPage(parseInt(e.target.value, 10));
-              setCurrentPage(1);
-            }}
-          >
-            <option value={5}>5 / page</option>
-            <option value={10}>10 / page</option>
-            <option value={20}>20 / page</option>
-          </select>
-        </label>
-      </div>
-
-      <div className="workspace-grid">
-        <section className="scenario-section">
-          <div className="section-head">
-            <h3>Route Inputs</h3>
+              </tbody>
+            </table>
           </div>
-          <div className="test-section">
-            <div className="test-controls">
-              <div className="control-group">
-                <label>Select Route:</label>
-                <Select
-                  className="react-select-container route-select-container"
-                  classNamePrefix="react-select"
-                  options={routeOptions}
-                  value={routeOptions.find(o => o.value === selectedRouteId) || null}
-                  onChange={(opt) => setSelectedRouteId(opt ? opt.value : null)}
-                  placeholder="Select route"
-                  components={{ DropdownIndicator }}
-                  isClearable={false}
-                  styles={{ menuPortal: base => ({ ...base, zIndex: 9999 }) }}
-                  menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
-                  menuPosition="fixed"
-                />
+
+          <div className="table-pagination">
+            <button
+              type="button"
+              className="pagination-nav"
+              onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+              disabled={currentPage === 1}
+              aria-label="Previous page"
+            >
+              ‹
+            </button>
+
+            <div className="pagination-pages">
+              {visiblePageNumbers.map((item, idx) =>
+                item === 'ellipsis' ? (
+                  <span key={`ellipsis-${idx}`} className="pagination-ellipsis">...</span>
+                ) : (
+                  <button
+                    key={`page-${item}`}
+                    type="button"
+                    className={`pagination-page ${currentPage === item ? 'active' : ''}`}
+                    onClick={() => setCurrentPage(item)}
+                  >
+                    {item}
+                  </button>
+                )
+              )}
+            </div>
+
+            <button
+              type="button"
+              className="pagination-nav"
+              onClick={() => setCurrentPage((prev) => Math.min(prev + 1, totalPages))}
+              disabled={currentPage === totalPages}
+              aria-label="Next page"
+            >
+              ›
+            </button>
+
+            <label className="pagination-size" htmlFor="rows-per-page">
+              <select
+                id="rows-per-page"
+                value={rowsPerPage}
+                onChange={(e) => {
+                  setRowsPerPage(parseInt(e.target.value, 10));
+                  setCurrentPage(1);
+                }}
+              >
+                <option value={5}>5 / page</option>
+                <option value={10}>10 / page</option>
+                <option value={20}>20 / page</option>
+              </select>
+            </label>
+          </div>
+
+          <div className="workspace-grid">
+            <section className="scenario-section">
+              <div className="section-head">
+                <h3>Route Inputs</h3>
               </div>
-              <div className="control-group">
-                <label>Test Weight (kg):</label>
-                <input
-                  type="number"
-                  step="0.01"
-                  value={testWeight}
-                  onChange={(e) => setTestWeight(e.target.value)}
-                  placeholder="Enter weight"
-                  className="weight-input"
-                />
-              </div>
-              <div className="control-group">
-                <label>Computation Mode:</label>
-                <div className="rounding-options">
-                  <label className={`rounding-option ${roundingMode === 'exact' ? 'active' : ''}`}>
-                    <input
-                      type="radio"
-                      name="rounding-mode"
-                      value="exact"
-                      checked={roundingMode === 'exact'}
-                      onChange={(e) => setRoundingMode(e.target.value)}
+              <div className="test-section">
+                <div className="test-controls">
+                  <div className="control-group">
+                    <label>Select Route:</label>
+                    <Select
+                      className="react-select-container route-select-container"
+                      classNamePrefix="react-select"
+                      options={routeOptions}
+                      value={routeOptions.find(o => o.value === selectedRouteId) || null}
+                      onChange={(opt) => setSelectedRouteId(opt ? opt.value : null)}
+                      placeholder="Select route"
+                      components={{ DropdownIndicator }}
+                      isClearable={false}
+                      styles={{ menuPortal: base => ({ ...base, zIndex: 9999 }) }}
+                      menuPortalTarget={typeof document !== 'undefined' ? document.body : null}
+                      menuPosition="fixed"
                     />
-                    <span>Exact (No round off)</span>
-                  </label>
-                  <label className={`rounding-option ${roundingMode === 'round' ? 'active' : ''}`}>
+                  </div>
+                  <div className="control-group">
+                    <label>Test Weight (kg):</label>
                     <input
-                      type="radio"
-                      name="rounding-mode"
-                      value="round"
-                      checked={roundingMode === 'round'}
-                      onChange={(e) => setRoundingMode(e.target.value)}
+                      type="number"
+                      step="0.01"
+                      value={testWeight}
+                      onChange={(e) => setTestWeight(e.target.value)}
+                      placeholder="Enter weight"
+                      className="weight-input"
                     />
-                    <span>Round off weight (.5 up, .4 down)</span>
-                  </label>
+                  </div>
+                  <div className="control-group">
+                    <label>Computation Mode:</label>
+                    <div className="rounding-options">
+                      <label className={`rounding-option ${roundingMode === 'exact' ? 'active' : ''}`}>
+                        <input
+                          type="radio"
+                          name="rounding-mode"
+                          value="exact"
+                          checked={roundingMode === 'exact'}
+                          onChange={(e) => setRoundingMode(e.target.value)}
+                        />
+                        <span>Exact (No round off)</span>
+                      </label>
+                      <label className={`rounding-option ${roundingMode === 'round' ? 'active' : ''}`}>
+                        <input
+                          type="radio"
+                          name="rounding-mode"
+                          value="round"
+                          checked={roundingMode === 'round'}
+                          onChange={(e) => setRoundingMode(e.target.value)}
+                        />
+                        <span>Round off weight (.5 up, .4 down)</span>
+                      </label>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
-          </div>
-        </section>
+            </section>
 
-        <section className="formula-section">
-          <div className="section-head">
-            <h3>Model Summary</h3>
-          </div>
-          <table className="formula-table">
-            <tbody>
-              <tr>
-                <td className="label">Model:</td>
-                <td className="value">{activeModel?.name}</td>
-              </tr>
-              <tr>
-                <td className="label">Formula:</td>
-                <td className="value">{activeModel?.formula}</td>
-              </tr>
-              <tr>
-                <td className="label">Sample:</td>
-                <td className="value">
-                  {(() => {
-                    const weight = computedWeight || 0;
-                    const displayWeight = computedWeight ?? testWeight;
+            <section className="formula-section">
+              <div className="section-head">
+                <h3>Model Summary</h3>
+              </div>
+              <table className="formula-table">
+                <tbody>
+                  <tr>
+                    <td className="label">Model:</td>
+                    <td className="value">{activeModel?.name}</td>
+                  </tr>
+                  <tr>
+                    <td className="label">Formula:</td>
+                    <td className="value">{activeModel?.formula}</td>
+                  </tr>
+                  <tr>
+                    <td className="label">Sample:</td>
+                    <td className="value">
+                      {(() => {
+                        const weight = computedWeight || 0;
+                        const displayWeight = computedWeight ?? testWeight;
 
-                    if (!selectedRoute || weight <= 0) {
-                      return '—';
-                    }
-
-                    switch (pricingModel) {
-                      case 'fixed':
-                        return bracketInfo
-                          ? `${displayWeight} × ${formatPrice(bracketInfo.bracket.rate)}`
-                          : '—';
-
-                      case 'flat':
-                        return bracketInfo
-                          ? `Flat rate for ${displayWeight}kg in ${bracketInfo.bracket.minWeight}-${bracketInfo.bracket.maxWeight} range`
-                          : '—';
-
-                      case 'cumulative': {
-                        let remaining = weight;
-                        let calc = [];
-                        for (let bracket of selectedRoute.rates) {
-                          const bracketSize = bracket.maxWeight - bracket.minWeight + 1;
-                          const weightInBracket = Math.min(remaining, bracketSize);
-                          if (weightInBracket > 0) {
-                            calc.push(`(${weightInBracket} × ${formatPrice(bracket.rate)})`);
-                            remaining -= weightInBracket;
-                          }
-                          if (remaining <= 0) break;
+                        if (!selectedRoute || weight <= 0) {
+                          return '—';
                         }
-                        return calc.join(' + ');
-                      }
 
-                      case 'excess': {
-                        const baseBracket = selectedRoute.rates[0];
-                        const baseWeight = baseBracket.maxWeight;
-                        const baseRate = baseBracket.rate;
-                        const excessRate = selectedRoute.excessRate;
-                        const excessWeight = Math.max(0, weight - baseWeight);
-                        return excessWeight > 0
-                          ? `(${baseWeight} × ${formatPrice(baseRate)}) + (${excessWeight} × ${formatPrice(excessRate)})`
-                          : `(${baseWeight} × ${formatPrice(baseRate)})`;
-                      }
+                        switch (pricingModel) {
+                          case 'fixed':
+                            return bracketInfo
+                              ? `${displayWeight} × ${formatPrice(bracketInfo.bracket.rate)}`
+                              : '—';
 
-                      case 'minFixed':
-                        return bracketInfo
-                          ? `Minimum rate for ${weight}kg in bracket`
-                          : '—';
+                          case 'flat':
+                            return bracketInfo
+                              ? `Flat rate for ${displayWeight}kg in ${bracketInfo.bracket.minWeight}-${bracketInfo.bracket.maxWeight} range`
+                              : '—';
 
-                      case 'minCumulative': {
-                        let remaining = weight;
-                        let calc = [];
-                        for (let i = 0; i < selectedRoute.rates.length; i++) {
-                          const bracket = selectedRoute.rates[i];
-                          if (remaining <= 0) break;
-                          const bracketSize = bracket.maxWeight - bracket.minWeight + 1;
-                          const weightInBracket = Math.min(remaining, bracketSize);
-
-                          if (i === 0) {
-                            calc.push(`${formatPrice(bracket.rate)} (base)`);
-                          } else if (weightInBracket > 0) {
-                            calc.push(`(${weightInBracket} × ${formatPrice(bracket.rate)})`);
+                          case 'cumulative': {
+                            let remaining = weight;
+                            let calc = [];
+                            for (let bracket of selectedRoute.rates) {
+                              const bracketSize = bracket.maxWeight - bracket.minWeight + 1;
+                              const weightInBracket = Math.min(remaining, bracketSize);
+                              if (weightInBracket > 0) {
+                                calc.push(`(${weightInBracket} × ${formatPrice(bracket.rate)})`);
+                                remaining -= weightInBracket;
+                              }
+                              if (remaining <= 0) break;
+                            }
+                            return calc.join(' + ');
                           }
-                          remaining -= weightInBracket;
+
+                          case 'excess': {
+                            const baseBracket = selectedRoute.rates[0];
+                            const baseWeight = baseBracket.maxWeight;
+                            const baseRate = baseBracket.rate;
+                            const excessRate = selectedRoute.excessRate;
+                            const excessWeight = Math.max(0, weight - baseWeight);
+                            return excessWeight > 0
+                              ? `(${baseWeight} × ${formatPrice(baseRate)}) + (${excessWeight} × ${formatPrice(excessRate)})`
+                              : `(${baseWeight} × ${formatPrice(baseRate)})`;
+                          }
+
+                          case 'minFixed':
+                            return bracketInfo
+                              ? `Minimum rate for ${weight}kg in bracket`
+                              : '—';
+
+                          case 'minCumulative': {
+                            let remaining = weight;
+                            let calc = [];
+                            for (let i = 0; i < selectedRoute.rates.length; i++) {
+                              const bracket = selectedRoute.rates[i];
+                              if (remaining <= 0) break;
+                              const bracketSize = bracket.maxWeight - bracket.minWeight + 1;
+                              const weightInBracket = Math.min(remaining, bracketSize);
+
+                              if (i === 0) {
+                                calc.push(`${formatPrice(bracket.rate)} (base)`);
+                              } else if (weightInBracket > 0) {
+                                calc.push(`(${weightInBracket} × ${formatPrice(bracket.rate)})`);
+                              }
+                              remaining -= weightInBracket;
+                            }
+                            return calc.join(' + ');
+                          }
+
+                          case 'minExcess': {
+                            const baseBracket = selectedRoute.rates[0];
+                            const baseRate = baseBracket.rate;
+                            const excessRate = selectedRoute.excessRate;
+                            const baseWeight = baseBracket.maxWeight;
+                            const excessWeight = Math.max(0, weight - baseWeight);
+                            return excessWeight > 0
+                              ? `${formatPrice(baseRate)} (min) + (${excessWeight} × ${formatPrice(excessRate)})`
+                              : `${formatPrice(baseRate)} (min)`;
+                          }
+
+                          default:
+                            return '—';
                         }
-                        return calc.join(' + ');
-                      }
-
-                      case 'minExcess': {
-                        const baseBracket = selectedRoute.rates[0];
-                        const baseRate = baseBracket.rate;
-                        const excessRate = selectedRoute.excessRate;
-                        const baseWeight = baseBracket.maxWeight;
-                        const excessWeight = Math.max(0, weight - baseWeight);
-                        return excessWeight > 0
-                          ? `${formatPrice(baseRate)} (min) + (${excessWeight} × ${formatPrice(excessRate)})`
-                          : `${formatPrice(baseRate)} (min)`;
-                      }
-
-                      default:
-                        return '—';
-                    }
-                  })()}
-                </td>
-              </tr>
-              <tr className="total-row">
-                <td className="label">Total:</td>
-                <td className="value total">{formatPrice(calculatedTotal)}</td>
-              </tr>
-            </tbody>
-          </table>
-        </section>
+                      })()}
+                    </td>
+                  </tr>
+                  <tr className="total-row">
+                    <td className="label">Total:</td>
+                    <td className="value total">{formatPrice(calculatedTotal)}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+          </div>
+        </div>
       </div>
     </div>
   );
