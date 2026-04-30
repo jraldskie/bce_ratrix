@@ -68,14 +68,14 @@ const PRICING_MODELS = [
 ];
 
 const DEFAULT_FIXED_RATES = [
-  { minWeight: 1, maxWeight: 0, rate: 0 },
+  { minWeight: 1, maxWeight: '', rate: '' },
 ];
 
 const DEFAULT_MULTI_BRACKET_RATES = [
-  { minWeight: 1, maxWeight: 50, rate: 0 },
-  { minWeight: 51, maxWeight: 100, rate: 0 },
-  { minWeight: 101, maxWeight: 150, rate: 0 },
-  { minWeight: 151, maxWeight: 500, rate: 0 },
+  { minWeight: '', maxWeight: '', rate: '' },
+  { minWeight: '', maxWeight: '', rate: '' },
+  { minWeight: '', maxWeight: '', rate: '' },
+  { minWeight: '', maxWeight: '', rate: '' },
 ];
 
 function RoutePricingTable() {
@@ -91,7 +91,7 @@ function RoutePricingTable() {
       id: 1,
       origin: '',
       destination: '',
-      excessRate: 0,
+      excessRate: '',
       rates: DEFAULT_FIXED_RATES.map((rate) => ({ ...rate })),
     },
   ]);
@@ -287,10 +287,15 @@ function RoutePricingTable() {
       id: newId,
       origin: '',
       destination: '',
-      // default new rows to 0 for excessRate
-      excessRate: 0,
-      // copy bracket ranges but reset the rate value to 0
-      rates: sourceRates.map(r => ({ ...r, rate: 0 })),
+      // default new rows to blank values so the table starts empty
+      excessRate: '',
+      // copy bracket ranges but reset the editable values to blank
+      rates: sourceRates.map(r => ({
+        ...r,
+        minWeight: r.minWeight ?? '',
+        maxWeight: r.maxWeight ?? '',
+        rate: '',
+      })),
     };
 
     setRoutes([...routes, newRoute]);
@@ -330,8 +335,8 @@ function RoutePricingTable() {
   const addBreakweight = useCallback(() => {
     setRoutes(routes.map(route => {
       const lastRate = route.rates[route.rates.length - 1];
-      const newMinWeight = lastRate.maxWeight + 1;
-      const newMaxWeight = 0; // Open-ended, user can set later
+      const newMinWeight = lastRate.maxWeight === '' ? '' : lastRate.maxWeight + 1;
+      const newMaxWeight = ''; // Open-ended, user can set later
       return {
         ...route,
         rates: [
@@ -339,7 +344,7 @@ function RoutePricingTable() {
           {
             minWeight: newMinWeight,
             maxWeight: newMaxWeight,
-            rate: 0,
+            rate: '',
           },
         ],
       };
@@ -377,6 +382,10 @@ function RoutePricingTable() {
   }, [routes, pricingModel]);
 
   const updateBracket = useCallback((rateIndex, field, value) => {
+    if (field === 'minWeight') {
+      return;
+    }
+
     setRoutes(routes.map(route => {
       const newRates = [...route.rates];
       const newValue = value === '' ? '' : parseInt(value, 10) || 0;
@@ -387,7 +396,7 @@ function RoutePricingTable() {
       };
       
       // If maxWeight is changed, cascade to next bracket's minWeight
-      if (field === 'maxWeight' && rateIndex < newRates.length - 1) {
+      if (field === 'maxWeight' && newValue !== '' && rateIndex < newRates.length - 1) {
         newRates[rateIndex + 1] = {
           ...newRates[rateIndex + 1],
           minWeight: newValue + 1,
@@ -548,6 +557,9 @@ function RoutePricingTable() {
                             type="number"
                             value={routes[0]?.rates[0]?.minWeight ?? ''}
                             onChange={(e) => updateBracket(0, 'minWeight', e.target.value)}
+                            readOnly
+                            aria-readonly="true"
+                            disabled
                             className="bracket-input"
                             title="Min weight"
                           />
@@ -573,6 +585,9 @@ function RoutePricingTable() {
                                 type="number"
                                 value={rate.minWeight === '' ? '' : rate.minWeight}
                                 onChange={(e) => updateBracket(idx, 'minWeight', e.target.value)}
+                                readOnly
+                                aria-readonly="true"
+                                disabled
                                 className="bracket-input"
                                 title="Min weight"
                               />
