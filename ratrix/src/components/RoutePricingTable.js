@@ -1,7 +1,7 @@
-import React, { useState, useCallback, useMemo, useEffect } from 'react';
+import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import Select, { components as RSComponents } from 'react-select';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPlus, faChevronDown, faPlane, faTruck, faShip } from '@fortawesome/free-solid-svg-icons';
+import { faPlus, faChevronDown, faPlane, faTruck, faShip, faPen, faTrash } from '@fortawesome/free-solid-svg-icons';
 import { fetchPhilippinesLocations } from '../utils/locations';
 import {
   calculateFixedBracketPricing,
@@ -79,6 +79,10 @@ const DEFAULT_MULTI_BRACKET_RATES = [
 ];
 
 function RoutePricingTable() {
+  // Charge code edit state
+  const [isEditingChargeCode, setIsEditingChargeCode] = useState(false);
+  const [manualChargeCode, setManualChargeCode] = useState('');
+  const chargeCodeInputRef = useRef(null);
   // Configuration Panel State
   const [freightMode, setFreightMode] = useState('');
   const [serviceMode, setServiceMode] = useState('');
@@ -104,7 +108,7 @@ function RoutePricingTable() {
   const [locations, setLocations] = useState([]);
 
   // Generate Charge Code
-  const chargeCode = useMemo(() => {
+  const autoChargeCode = useMemo(() => {
     if (!freightMode || !serviceMode || !chargeBasis || !pricingModel) {
       return '---';
     }
@@ -125,6 +129,24 @@ function RoutePricingTable() {
       : 'Other';
     return `${freightModeCode}_${serviceModeCode}_${chargeBasisCode}_${pricingModelCode}`;
   }, [freightMode, serviceMode, chargeBasis, pricingModel]);
+
+  // The charge code to display
+  const chargeCode = isEditingChargeCode ? manualChargeCode : (manualChargeCode !== '' ? manualChargeCode : autoChargeCode);
+
+  // Focus input when editing
+  useEffect(() => {
+    if (isEditingChargeCode && chargeCodeInputRef.current) {
+      chargeCodeInputRef.current.focus();
+      chargeCodeInputRef.current.select();
+    }
+  }, [isEditingChargeCode]);
+
+  // When config changes, reset manualChargeCode only if not editing and not set
+  useEffect(() => {
+    if (!isEditingChargeCode && manualChargeCode === '') {
+      setManualChargeCode('');
+    }
+  }, [autoChargeCode, isEditingChargeCode, manualChargeCode]);
 
   const totalPages = useMemo(
     () => Math.max(1, Math.ceil(routes.length / rowsPerPage)),
@@ -518,13 +540,66 @@ function RoutePricingTable() {
           {/* Charge Code */}
           <div className="config-section">
             <label className="config-label">Charge Code:</label>
-            <div className="charge-code-display">
+            <div className="charge-code-display" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <input
                 type="text"
                 className="charge-code-input"
-                value={chargeCode}
-                readOnly
+                value={isEditingChargeCode ? manualChargeCode : chargeCode}
+                readOnly={!isEditingChargeCode}
+                ref={chargeCodeInputRef}
+                style={{ flex: 1, background: isEditingChargeCode ? '#fffbe6' : undefined, borderColor: isEditingChargeCode ? '#c99a25' : undefined }}
+                onChange={e => setManualChargeCode(e.target.value)}
+                onBlur={() => {
+                  // Save only if not empty, else revert to auto
+                  if (manualChargeCode.trim() !== '') {
+                    setManualChargeCode(manualChargeCode.trim());
+                  } else {
+                    setManualChargeCode('');
+                  }
+                  setIsEditingChargeCode(false);
+                }}
+                onKeyDown={e => {
+                  if (e.key === 'Enter') {
+                    if (manualChargeCode.trim() !== '') {
+                      setManualChargeCode(manualChargeCode.trim());
+                    } else {
+                      setManualChargeCode('');
+                    }
+                    setIsEditingChargeCode(false);
+                  } else if (e.key === 'Escape') {
+                    setIsEditingChargeCode(false);
+                  }
+                }}
               />
+              {!isEditingChargeCode && (
+                <button
+                  className="charge-code-action-btn"
+                  title="Edit Charge Code"
+                  type="button"
+                  tabIndex={-1}
+                  style={{ background: 'none', border: 'none', padding: 0, margin: 0, cursor: 'pointer', color: '#bfc6d1', fontSize: '1.1rem', display: 'flex', alignItems: 'center' }}
+                  onClick={() => {
+                    setManualChargeCode(chargeCode === '---' ? '' : chargeCode);
+                    setIsEditingChargeCode(true);
+                  }}
+                >
+                  <FontAwesomeIcon icon={faPen} />
+                </button>
+              )}
+              <button
+                className="charge-code-action-btn"
+                title="Delete Charge Code"
+                type="button"
+                tabIndex={-1}
+                style={{ background: 'none', border: 'none', padding: 0, margin: 0, cursor: 'pointer', color: '#e57373', fontSize: '1.1rem', display: 'flex', alignItems: 'center' }}
+                onClick={() => {
+                  setManualChargeCode('');
+                  setIsEditingChargeCode(false);
+                  if (chargeCodeInputRef.current) chargeCodeInputRef.current.blur();
+                }}
+              >
+                <FontAwesomeIcon icon={faTrash} />
+              </button>
             </div>
           </div>
         </div>

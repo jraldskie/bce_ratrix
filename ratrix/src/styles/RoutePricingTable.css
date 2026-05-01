@@ -183,11 +183,34 @@
   font-weight: 700;
   background: #fff;
   color: #00245A;
-  text-align: center;
   margin-top: 2px;
   margin-bottom: 0;
   box-shadow: 0 1px 2px rgba(16, 42, 86, 0.04);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.charge-code-action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  border: none;
+  background: #23272f0a;
+  margin-left: 2px;
+  margin-right: 2px;
+  transition: background 0.15s, color 0.15s;
+  font-size: 1.1rem;
+  cursor: pointer;
+  outline: none;
+}
+.charge-code-action-btn:hover {
+  background: #e8edf2;
+  color: #00245A !important;
+}
+.charge-code-action-btn:active {
+  background: #d1d8e0;
 }
 
 .content-panel {
