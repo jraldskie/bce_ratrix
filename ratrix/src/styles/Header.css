@@ -158,3 +158,28 @@
     letter-spacing: 0.03em;
   }
 }
+
+/* Tablet and mobile: ensure header spans full width and doesn't leave sidebar gap */
+@media (max-width: 1024px) {
+  .app-header {
+    left: 0;
+    right: 0;
+    height: 64px;
+    backdrop-filter: none;
+  }
+
+  .header-content {
+    padding: 0 14px;
+    gap: 10px;
+  }
+
+  .brand-eyebrow { display: none; }
+  .app-title { font-size: 0.95rem; }
+}
+
+@media (max-width: 768px) {
+  .app-header { height: 60px; }
+  .brand-icon { width: 40px; height: 40px; flex: 0 0 40px; }
+  .brand-copy { display: none; }
+  .header-actions { gap: 6px; }
+}

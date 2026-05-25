@@ -183,6 +183,34 @@
   }
 }
 
+/* Tablet: use overlay sidebar like mobile for narrower widths */
+@media (max-width: 1024px) {
+  .sidebar-menu {
+    width: min(360px, 86vw);
+    top: 0;
+    bottom: 0;
+    height: 100vh;
+    transform: translateX(-100%);
+    transition: transform 0.26s cubic-bezier(0.2, 0, 0, 1);
+    border-radius: 0;
+    position: fixed;
+    z-index: 1200;
+  }
+
+  .App.menu-open .sidebar-menu {
+    transform: translateX(0);
+  }
+
+  .sidebar-menu .menu-header {
+    position: sticky;
+    top: 0;
+    background: #202945;
+    z-index: 1210;
+  }
+
+  .menu-list a { padding-left: 22px; }
+}
+
 @media (max-width: 480px) {
   .sidebar-menu {
     width: min(260px, 80vw);
