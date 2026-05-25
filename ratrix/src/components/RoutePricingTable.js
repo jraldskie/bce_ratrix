@@ -79,6 +79,74 @@ const DEFAULT_MULTI_BRACKET_RATES = [
 ];
 
 function RoutePricingTable() {
+  // Small controlled input that displays a '0' when underlying value is empty,
+  // but allows the user to Backspace/Delete to clear it.
+  const RateInput = ({ value, step = '0.01', className, onChange, ...rest }) => {
+    const [display, setDisplay] = useState(value === '' || value === undefined ? '0' : String(value));
+    const [isFocused, setIsFocused] = useState(false);
+
+    useEffect(() => {
+      if (!isFocused) {
+        setDisplay(value === '' || value === undefined ? '0' : String(value));
+      }
+    }, [value, isFocused]);
+
+    const commitChange = (val) => {
+      // propagate as string so parent handlers keep existing parsing logic
+      onChange && onChange(val === '' ? '' : val);
+    };
+
+    return (
+      <input
+        type="text"
+        inputMode="decimal"
+        step={step}
+        value={display}
+        className={className}
+        onFocus={() => {
+          setIsFocused(true);
+          if (display === '0' && (value === '' || value === undefined)) {
+            // show an empty field for easier deletion
+            setDisplay('');
+          }
+        }}
+        onBlur={() => {
+          setIsFocused(false);
+          const trimmed = display.trim();
+          if (trimmed === '') {
+            commitChange('');
+            return;
+          }
+          // validate numeric (allow decimals)
+          const numeric = Number(trimmed);
+          if (!isNaN(numeric)) {
+            // keep original string form so parent parsing remains consistent
+            commitChange(trimmed);
+          } else {
+            // revert to previous underlying value
+            commitChange(value === '' || value === undefined ? '' : String(value));
+            setDisplay(value === '' || value === undefined ? '0' : String(value));
+          }
+        }}
+        onKeyDown={(e) => {
+          if ((e.key === 'Backspace' || e.key === 'Delete') && display === '0') {
+            // allow deletion to clear the cell
+            setDisplay('');
+            commitChange('');
+            // don't preventDefault so caret behaviour remains natural
+          }
+        }}
+        onChange={(e) => {
+          // allow only digits and a single decimal point
+          const v = e.target.value;
+          if (v === '' || /^\d*(\.?\d*)?$/.test(v)) {
+            setDisplay(v);
+          }
+        }}
+        {...rest}
+      />
+    );
+  };
   // Charge code edit state
   const [isEditingChargeCode, setIsEditingChargeCode] = useState(false);
   const [manualChargeCode, setManualChargeCode] = useState('');
@@ -747,20 +815,18 @@ function RoutePricingTable() {
                     {(pricingModel === 'excess' || pricingModel === 'minExcess') ? (
                       <>
                         <td className="td-rate">
-                          <input
-                            type="number"
+                          <RateInput
                             step="0.01"
                             value={route.rates[0]?.rate === '' ? '' : route.rates[0]?.rate}
-                            onChange={(e) => updateRate(route.id, 0, 'rate', e.target.value)}
+                            onChange={(val) => updateRate(route.id, 0, 'rate', val)}
                             className="rate-cell"
                           />
                         </td>
                         <td className="td-rate">
-                          <input
-                            type="number"
+                          <RateInput
                             step="0.01"
                             value={route.excessRate === '' ? '' : route.excessRate}
-                            onChange={(e) => updateRoute(route.id, 'excessRate', e.target.value)}
+                            onChange={(val) => updateRoute(route.id, 'excessRate', val)}
                             className="rate-cell"
                           />
                         </td>
@@ -769,11 +835,10 @@ function RoutePricingTable() {
                       <>
                         {route.rates.map((rate, rateIdx) => (
                           <td key={rateIdx} className="td-rate">
-                            <input
-                              type="number"
+                            <RateInput
                               step="0.01"
                               value={rate.rate === '' ? '' : rate.rate}
-                              onChange={(e) => updateRate(route.id, rateIdx, 'rate', e.target.value)}
+                              onChange={(val) => updateRate(route.id, rateIdx, 'rate', val)}
                               className="rate-cell"
                             />
                           </td>
