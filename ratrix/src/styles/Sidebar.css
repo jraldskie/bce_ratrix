@@ -1,0 +1,202 @@
+.sidebar-menu {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--sidebar-current-width);
+  background: linear-gradient(180deg, var(--sidebar-bg-start) 0%, var(--sidebar-bg-end) 100%);
+  color: var(--sidebar-text);
+  transform: translateX(0);
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 1100;
+  border-radius: 0;
+  box-shadow: 10px 0 28px rgba(32,41,69,0.18);
+  overflow: hidden;
+}
+
+.sidebar-menu.open {
+  width: var(--sidebar-expanded-width);
+}
+
+.menu-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.menu-header h2 {
+  margin: 0;
+  font-size: 0.95rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.sidebar-toggle {
+  display: inline-flex;
+}
+
+.menu-list {
+  list-style: none;
+  margin: 0;
+  padding: 10px 0;
+}
+
+.menu-list li {
+  margin: 0;
+}
+
+.menu-list a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 13px;
+  color: var(--sidebar-text);
+  text-decoration: none;
+  font-size: 0.85rem;
+  white-space: nowrap;
+  line-height: 1.25;
+}
+
+.menu-item-icon {
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  color: var(--sidebar-text-muted);
+  flex: 0 0 28px;
+}
+
+.menu-item-label {
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.menu-list a:hover {
+  background: var(--sidebar-hover-bg);
+}
+
+.menu-list a:hover .menu-item-icon {
+  color: var(--sidebar-icon-accent);
+}
+
+.menu-list a.active {
+  background: rgba(255, 255, 255, 0.06);
+  box-shadow: inset 3px 0 0 var(--sidebar-active-accent);
+}
+
+.menu-list a.active .menu-item-icon {
+  color: var(--sidebar-active-accent);
+}
+
+.App.menu-open .menu-item-label {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.App:not(.menu-open) .menu-header {
+  justify-content: center;
+}
+
+.App:not(.menu-open) .menu-header h2 {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .sidebar-toggle {
+    display: none;
+  }
+
+  /* Mobile: sidebar becomes full-height overlay covering header/footer */
+  .sidebar-menu {
+    width: min(320px, 92vw);
+    top: 0;
+    bottom: 0;
+    height: 100vh;
+    transform: translateX(-100%);
+    transition: transform 0.26s cubic-bezier(0.2, 0, 0, 1);
+    border-radius: 0;
+  }
+
+  .App.menu-open .sidebar-menu {
+    transform: translateX(0);
+  }
+
+  /* show the sidebar close button on mobile */
+  .sidebar-toggle {
+    display: inline-flex;
+  }
+
+  .menu-header {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+  }
+
+  .menu-list a {
+    padding: 14px 16px 14px 30px;
+    font-size: 0.95rem;
+  }
+
+  .menu-item-label {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  /* Mobile-specific sidebar behaviors */
+  .sidebar-menu {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: env(safe-area-inset-bottom, 20px);
+    padding-top: env(safe-area-inset-top, 12px);
+  }
+
+  /* Make menu items taller and more tappable on mobile */
+  .menu-list a {
+    padding: 16px 18px;
+    font-size: 1rem;
+  }
+
+  /* Place close button more prominent and large enough for touch */
+  .menu-header .menu-toggle-icon {
+    font-size: 1.25rem;
+    color: var(--sidebar-text);
+  }
+
+  /* Ensure header remains visible above content under overlay */
+  .sidebar-menu .menu-header {
+    position: sticky;
+    top: 0;
+    background: linear-gradient(180deg, var(--sidebar-bg-start) 0%, var(--sidebar-bg-end) 100%);
+    z-index: 1110;
+  }
+
+  /* Slight inset for the menu content so the left border accent shows */
+  .menu-list {
+    padding-left: 6px;
+  }
+}
+
+@media (max-width: 480px) {
+  .sidebar-menu {
+    width: min(260px, 80vw);
+    border-radius: 0;
+    top: 72px;
+    bottom: 30px;
+  }
+
+  .menu-header {
+    padding: 16px 12px 10px;
+  }
+
+  .menu-list a {
+    font-size: 0.92rem;
+    padding: 15px 14px 15px 30px;
+  }
+}

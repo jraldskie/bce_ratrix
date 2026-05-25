@@ -1,6 +1,7 @@
 import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCalculator, faMoon, faBarsStaggered, faChevronLeft } from '@fortawesome/free-solid-svg-icons';
+import '../styles/Header.css';
 
 export default function Header({ menuOpen, toggleMenu }) {
   const menuToggleIcon = menuOpen ? faChevronLeft : faBarsStaggered;

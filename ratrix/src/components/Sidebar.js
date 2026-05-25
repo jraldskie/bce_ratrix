@@ -1,6 +1,7 @@
 import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faChartPie, faCircleInfo, faChevronLeft, faBarsStaggered } from '@fortawesome/free-solid-svg-icons';
+import '../styles/Sidebar.css';
 
 export default function Sidebar({ id = 'app-sidebar', menuOpen, toggleMenu, items = [] }) {
   const menuToggleIcon = menuOpen ? faChevronLeft : faBarsStaggered;
