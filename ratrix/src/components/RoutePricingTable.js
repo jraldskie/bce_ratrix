@@ -151,11 +151,14 @@ function RoutePricingTable() {
   const [isEditingChargeCode, setIsEditingChargeCode] = useState(false);
   const [manualChargeCode, setManualChargeCode] = useState('');
   const chargeCodeInputRef = useRef(null);
+  const [isCreateChargeCodeModalOpen, setIsCreateChargeCodeModalOpen] = useState(false);
+  const [newChargeCodeName, setNewChargeCodeName] = useState('');
   // Configuration Panel State
   const [freightMode, setFreightMode] = useState('');
   const [serviceMode, setServiceMode] = useState('');
   const [chargeBasis, setChargeBasis] = useState('');
   const [isConfigCollapsed, setIsConfigCollapsed] = useState(false);
+  const [isTableCreated, setIsTableCreated] = useState(false);
 
   // Pricing Model State
   const [pricingModel, setPricingModel] = useState('');
@@ -201,6 +204,8 @@ function RoutePricingTable() {
 
   // The charge code to display
   const chargeCode = isEditingChargeCode ? manualChargeCode : (manualChargeCode !== '' ? manualChargeCode : autoChargeCode);
+  const isConfigurationComplete = Boolean(freightMode && serviceMode && chargeBasis && pricingModel);
+  const canCreateChargeCode = Boolean(newChargeCodeName.trim() && isConfigurationComplete);
 
   // Focus input when editing
   useEffect(() => {
@@ -216,6 +221,30 @@ function RoutePricingTable() {
       setManualChargeCode('');
     }
   }, [autoChargeCode, isEditingChargeCode, manualChargeCode]);
+
+  // Require creating the table again whenever configuration changes.
+  useEffect(() => {
+    setIsTableCreated(false);
+    setIsEditingChargeCode(false);
+    setIsCreateChargeCodeModalOpen(false);
+  }, [freightMode, serviceMode, chargeBasis, pricingModel]);
+
+  const handleOpenCreateChargeCodeModal = () => {
+    setNewChargeCodeName(autoChargeCode === '---' ? '' : autoChargeCode);
+    setIsCreateChargeCodeModalOpen(true);
+    setIsEditingChargeCode(false);
+  };
+
+  const handleCreateChargeCode = () => {
+    if (!canCreateChargeCode) {
+      return;
+    }
+    const normalizedName = newChargeCodeName.trim();
+    setManualChargeCode(normalizedName);
+    setIsTableCreated(true);
+    setIsEditingChargeCode(false);
+    setIsCreateChargeCodeModalOpen(false);
+  };
 
   const totalPages = useMemo(
     () => Math.max(1, Math.ceil(routes.length / rowsPerPage)),
@@ -622,7 +651,7 @@ function RoutePricingTable() {
                 type="text"
                 className="charge-code-input"
                 value={isEditingChargeCode ? manualChargeCode : chargeCode}
-                readOnly={!isEditingChargeCode}
+                readOnly={!isEditingChargeCode || !isTableCreated}
                 ref={chargeCodeInputRef}
                 style={{ flex: 1, background: isEditingChargeCode ? '#fffbe6' : undefined, borderColor: isEditingChargeCode ? '#c99a25' : undefined }}
                 onChange={e => setManualChargeCode(e.target.value)}
@@ -648,7 +677,19 @@ function RoutePricingTable() {
                   }
                 }}
               />
-              {!isEditingChargeCode && (
+              {!isTableCreated && (
+                <button
+                  className="charge-code-action-btn"
+                  title="Create table from this configuration"
+                  type="button"
+                  tabIndex={-1}
+                  style={{ background: 'none', border: 'none', padding: 0, margin: 0, cursor: 'pointer', color: '#00A39D', fontSize: '1.25rem', display: 'flex', alignItems: 'center' }}
+                  onClick={handleOpenCreateChargeCodeModal}
+                >
+                  <FontAwesomeIcon icon={faPlus} />
+                </button>
+              )}
+              {isTableCreated && !isEditingChargeCode && (
                 <button
                   className="charge-code-action-btn"
                   title="Edit Charge Code"
@@ -663,26 +704,37 @@ function RoutePricingTable() {
                   <FontAwesomeIcon icon={faPen} />
                 </button>
               )}
-              <button
-                className="charge-code-action-btn"
-                title="Delete Charge Code"
-                type="button"
-                tabIndex={-1}
-                style={{ background: 'none', border: 'none', padding: 0, margin: 0, cursor: 'pointer', color: '#e57373', fontSize: '1.1rem', display: 'flex', alignItems: 'center' }}
-                onClick={() => {
-                  setManualChargeCode('');
-                  setIsEditingChargeCode(false);
-                  if (chargeCodeInputRef.current) chargeCodeInputRef.current.blur();
-                }}
-              >
-                <FontAwesomeIcon icon={faTrash} />
-              </button>
+              {isTableCreated && (
+                <button
+                  className="charge-code-action-btn"
+                  title="Delete Charge Code"
+                  type="button"
+                  tabIndex={-1}
+                  style={{ background: 'none', border: 'none', padding: 0, margin: 0, cursor: 'pointer', color: '#e57373', fontSize: '1.1rem', display: 'flex', alignItems: 'center' }}
+                  onClick={() => {
+                    setManualChargeCode('');
+                    setIsEditingChargeCode(false);
+                    setIsTableCreated(false);
+                    if (chargeCodeInputRef.current) chargeCodeInputRef.current.blur();
+                  }}
+                >
+                  <FontAwesomeIcon icon={faTrash} />
+                </button>
+              )}
             </div>
+            {!isConfigurationComplete && (
+              <small style={{ color: '#7b8087' }}>Complete all configuration fields first.</small>
+            )}
+            {isConfigurationComplete && !isTableCreated && (
+              <small style={{ color: '#7b8087' }}>Click + to create and show the table.</small>
+            )}
           </div>
         </div>
 
         {/* RIGHT PANEL: Main Content */}
         <div className="content-panel">
+          {isTableCreated ? (
+            <>
           {/* 🔥 SECOND ROW: Controls + Buttons */}
           <div className="pricing-controls-row">
 
@@ -1113,8 +1165,120 @@ function RoutePricingTable() {
               </table>
             </section>
           </div>
+            </>
+          ) : (
+            <div
+              style={{
+                background: '#ffffff',
+                border: '1px solid #E8EDF2',
+                borderRadius: '12px',
+                padding: '20px',
+                color: '#5c6777',
+                boxShadow: '0 4px 12px rgba(32, 41, 69, 0.08)',
+              }}
+            >
+              {isConfigurationComplete
+                ? 'Click + beside Charge Code to create and show the table.'
+                : 'Select Freight Mode, Service Mode, Charge Basis, and Charge Option first.'}
+            </div>
+          )}
         </div>
       </div>
+
+      {isCreateChargeCodeModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Add new charge code"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(0,0,0,0.42)',
+            zIndex: 2000,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '16px',
+          }}
+        >
+          <div
+            style={{
+              width: '100%',
+              maxWidth: '420px',
+              background: '#ffffff',
+              borderRadius: '12px',
+              border: '1px solid #E8EDF2',
+              boxShadow: '0 18px 40px rgba(32, 41, 69, 0.24)',
+              padding: '18px',
+            }}
+          >
+            <h3 style={{ margin: '0 0 12px', color: '#202945', fontSize: '1rem', fontWeight: 800 }}>
+              Add New Charge Code
+            </h3>
+            <label style={{ display: 'block', fontSize: '0.9rem', color: '#202945', marginBottom: '6px', fontWeight: 600 }}>
+              Name
+            </label>
+            <input
+              type="text"
+              value={newChargeCodeName}
+              onChange={(e) => setNewChargeCodeName(e.target.value)}
+              placeholder="Enter charge code name"
+              style={{
+                width: '100%',
+                height: '40px',
+                border: '1px solid #a9afb6',
+                borderRadius: '6px',
+                padding: '0 12px',
+                color: '#202945',
+                fontSize: '0.92rem',
+                marginBottom: '10px',
+              }}
+            />
+            {!isConfigurationComplete && (
+              <p style={{ margin: '0 0 12px', color: '#7b8087', fontSize: '0.82rem' }}>
+                Complete configuration first before creating a charge code.
+              </p>
+            )}
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsCreateChargeCodeModalOpen(false);
+                }}
+                style={{
+                  height: '38px',
+                  padding: '0 14px',
+                  borderRadius: '6px',
+                  border: '1px solid #c8d1dc',
+                  background: '#ffffff',
+                  color: '#596273',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleCreateChargeCode}
+                disabled={!canCreateChargeCode}
+                style={{
+                  height: '38px',
+                  padding: '0 14px',
+                  borderRadius: '6px',
+                  border: 'none',
+                  background: canCreateChargeCode ? '#00A39D' : '#b7c0c8',
+                  color: '#ffffff',
+                  fontWeight: 700,
+                  cursor: canCreateChargeCode ? 'pointer' : 'not-allowed',
+                }}
+              >
+                Create
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
