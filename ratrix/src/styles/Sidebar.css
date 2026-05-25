@@ -4,13 +4,13 @@
   left: 0;
   bottom: 0;
   width: var(--sidebar-current-width);
-  background: linear-gradient(180deg, var(--sidebar-bg-start) 0%, var(--sidebar-bg-end) 100%);
-  color: var(--sidebar-text);
+  background: #202945;
+  color: #ffffff;
   transform: translateX(0);
   transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   z-index: 1100;
   border-radius: 0;
-  box-shadow: 10px 0 28px rgba(32,41,69,0.18);
+  box-shadow: 10px 0 28px rgba(2,6,23,0.24);
   overflow: hidden;
 }
 
@@ -53,7 +53,7 @@
   align-items: center;
   gap: 8px;
   padding: 10px 13px;
-  color: var(--sidebar-text);
+  color: #ffffff;
   text-decoration: none;
   font-size: 0.85rem;
   white-space: nowrap;
@@ -67,7 +67,7 @@
   align-items: center;
   justify-content: center;
   font-size: 1rem;
-  color: var(--sidebar-text-muted);
+  color: rgba(255,255,255,0.72);
   flex: 0 0 28px;
 }
 
@@ -78,20 +78,20 @@
 }
 
 .menu-list a:hover {
-  background: var(--sidebar-hover-bg);
+  background: rgba(255,255,255,0.04);
 }
 
 .menu-list a:hover .menu-item-icon {
-  color: var(--sidebar-icon-accent);
+  color: #00A39D;
 }
 
 .menu-list a.active {
   background: rgba(255, 255, 255, 0.06);
-  box-shadow: inset 3px 0 0 var(--sidebar-active-accent);
+  box-shadow: inset 3px 0 0 #00A39D;
 }
 
 .menu-list a.active .menu-item-icon {
-  color: var(--sidebar-active-accent);
+  color: #00A39D;
 }
 
 .App.menu-open .menu-item-label {
@@ -173,7 +173,7 @@
   .sidebar-menu .menu-header {
     position: sticky;
     top: 0;
-    background: linear-gradient(180deg, var(--sidebar-bg-start) 0%, var(--sidebar-bg-end) 100%);
+    background: #202945;
     z-index: 1110;
   }
 

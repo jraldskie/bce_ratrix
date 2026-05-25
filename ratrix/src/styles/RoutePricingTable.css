@@ -12,7 +12,7 @@
   --muted-color: #7b8087;
 
   width: 100%;
-  background: linear-gradient(135deg, var(--bg-light) 0%, #f0f2f5 100%);
+  background: var(--bg-light);
   padding: 20px 20px;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   min-height: 100vh;
@@ -159,17 +159,17 @@
 }
 
 .freight-icon-btn.active {
-  border-color: var(--accent-color);
-  background: linear-gradient(135deg, rgba(252,226,0,0.12) 0%, rgba(252,226,0,0.08) 100%);
-  box-shadow: 0 0 0 3px rgba(252,226,0,0.08);
+  border-color: var(--main-color);
+  background: rgba(0,163,157,0.12);
+  box-shadow: 0 0 0 3px rgba(0,163,157,0.08);
 }
 
 .freight-icon-btn.active .freight-icon {
-  color: var(--accent-color);
+  color: var(--main-color);
 }
 
 .freight-icon-btn.active .freight-label {
-  color: var(--accent-color);
+  color: var(--main-color);
   font-weight: 700;
 }
 
@@ -309,7 +309,7 @@
 }
 
 .pricing-table thead {
-  background: linear-gradient(135deg, var(--secondary-color) 0%, var(--main-color) 100%);
+  background: var(--secondary-color);
   position: sticky;
   top: 0;
   z-index: 50;
@@ -527,7 +527,7 @@
 
 /* Add Row Button */
 .btn-add-row {
-  background: linear-gradient(135deg, var(--secondary-color) 0%, var(--main-color) 100%);
+  background: var(--secondary-color);
   color: white;
   border: none;
   padding: 11px 20px;
@@ -544,14 +544,14 @@
 }
 
 .btn-add-row:hover {
-  background: linear-gradient(135deg, var(--main-color) 0%, var(--secondary-color) 100%);
+  background: var(--main-color);
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(32, 41, 69, 0.18);
 }
 
 /* Break Weight Button */
 .btn-breakweight {
-  background: linear-gradient(135deg, var(--secondary-color) 0%, var(--main-color) 100%);
+  background: var(--secondary-color);
   color: white;
   border: none;
   padding: 11px 18px;
@@ -568,14 +568,14 @@
 }
 
 .btn-breakweight:hover {
-  background: linear-gradient(135deg, var(--main-color) 0%, var(--secondary-color) 100%);
+  background: var(--main-color);
   transform: translateY(-1px);
   box-shadow: 0 4px 12px rgba(32, 41, 69, 0.18);
 }
 
 /* Scenario Section */
 .scenario-section {
-  background: linear-gradient(135deg, #F5F8FC 0%, #FFFBF5 100%);
+  background: #F5F8FC;
   border-left: 5px solid var(--accent-color);
   margin-bottom: 20px;
   border-radius: 8px;
@@ -666,7 +666,7 @@
 
 .rounding-option.active {
   border-color: var(--secondary-color);
-  background: linear-gradient(135deg, #F2F7FF 0%, #ECF3FF 100%);
+  background: #F2F7FF;
   box-shadow: 0 0 0 2px rgba(32, 41, 69, 0.08);
 }
 
@@ -711,7 +711,7 @@
 }
 
 .formula-table .label {
-  background: linear-gradient(135deg, var(--secondary-color) 0%, var(--main-color) 100%);
+  background: var(--secondary-color);
   color: white;
   font-weight: 600;
   width: 160px;
@@ -725,7 +725,9 @@
 }
 
 .formula-table .total-row .label {
-  background: linear-gradient(135deg, var(--main-color) 0%, var(--secondary-color) 100%);
+  background: var(--secondary-color);
+  color: #ffffff;
+  font-weight: 800;
 }
 
 .formula-table .total-row .value {
@@ -858,33 +860,33 @@
 /* Buttons */
 .route-pricing-container .btn-add-row,
 .route-pricing-container .btn-breakweight {
-  background: linear-gradient(135deg, var(--secondary-color) 0%, var(--main-color) 100%) !important;
+  background: var(--secondary-color) !important;
   color: #fff !important;
 }
 .route-pricing-container .btn-add-row:hover,
 .route-pricing-container .btn-breakweight:hover {
-  background: linear-gradient(135deg, var(--main-color) 0%, var(--secondary-color) 100%) !important;
+  background: var(--main-color) !important;
 }
 
 /* Active accents */
 .route-pricing-container .freight-icon-btn.active {
-  border-color: var(--accent-color) !important;
-  box-shadow: 0 0 0 3px rgba(252,226,0,0.08) !important;
+  border-color: var(--main-color) !important;
+  box-shadow: 0 0 0 3px rgba(0,163,157,0.08) !important;
 }
 .route-pricing-container .freight-icon-btn.active .freight-icon,
 .route-pricing-container .freight-icon-btn.active .freight-label {
-  color: var(--accent-color) !important;
+  color: var(--main-color) !important;
 }
 
 /* Table header and totals */
 .route-pricing-container .pricing-table thead {
-  background: linear-gradient(135deg, var(--secondary-color) 0%, var(--main-color) 100%) !important;
+  background: var(--secondary-color) !important;
 }
 .route-pricing-container .pricing-table th {
   color: #fff !important;
 }
 .route-pricing-container .formula-table .label {
-  background: linear-gradient(135deg, var(--secondary-color) 0%, var(--main-color) 100%) !important;
+  background: var(--secondary-color) !important;
   border-right: 2px solid var(--accent-color) !important;
 }
 .route-pricing-container .formula-table .total-row .value {
@@ -1218,7 +1220,7 @@
 }
 
 .pricing-table thead {
-  background: linear-gradient(135deg, var(--secondary-color) 0%, var(--main-color) 100%);
+  background: var(--secondary-color);
 }
 
 .pricing-table th {
@@ -1249,13 +1251,13 @@
   font-size: 1rem;
   font-weight: 800;
   letter-spacing: 0.01em;
-  background: linear-gradient(135deg, var(--secondary-color) 0%, var(--main-color) 100%);
+  background: var(--secondary-color);
   border-right: 0;
 }
 
 .th-breakweight {
   min-width: 140px;
-  background: linear-gradient(135deg, var(--secondary-color) 0%, var(--main-color) 100%);
+  background: var(--secondary-color);
 }
 
 .th-action {
@@ -1444,7 +1446,7 @@
   transform: translateY(-50%) scale(0.95);
 }
 .btn-breakweight {
-  background: linear-gradient(135deg, #102a56 0%, #173a72 100%);
+  background: var(--secondary-color);
   box-shadow: 0 6px 16px rgba(16, 42, 86, 0.2);
   width: 130px;
   height: 42px;
@@ -1458,7 +1460,7 @@
 
 
 .btn-add-row {
-  background: linear-gradient(135deg, #102a56 0%, #173a72 100%);
+  background: var(--secondary-color);
   box-shadow: 0 6px 16px rgba(16, 42, 86, 0.2);
   width: 130px;
   height: 42px;
