@@ -260,6 +260,34 @@ function RoutePricingTable() {
     setPendingChargeCodeName('');
   };
 
+  const handleResetConfiguration = () => {
+    setManualChargeCode('');
+    setNewChargeCodeName('');
+    setPendingChargeCodeName('');
+    setIsEditingChargeCode(false);
+    setIsCreateChargeCodeModalOpen(false);
+    setIsConfirmCreateModalOpen(false);
+    setIsTableCreated(false);
+
+    setFreightMode('');
+    setServiceMode('');
+    setChargeBasis('');
+    setPricingModel('');
+
+    setRoutes([
+      {
+        id: 1,
+        origin: '',
+        destination: '',
+        excessRate: '',
+        rates: DEFAULT_FIXED_RATES.map((rate) => ({ ...rate })),
+      },
+    ]);
+    setSelectedRouteId(1);
+    setTestWeight('');
+    setCurrentPage(1);
+  };
+
   const totalPages = useMemo(
     () => Math.max(1, Math.ceil(routes.length / rowsPerPage)),
     [routes.length, rowsPerPage]
@@ -726,9 +754,7 @@ function RoutePricingTable() {
                   tabIndex={-1}
                   style={{ background: 'none', border: 'none', padding: 0, margin: 0, cursor: 'pointer', color: '#e57373', fontSize: '1.1rem', display: 'flex', alignItems: 'center' }}
                   onClick={() => {
-                    setManualChargeCode('');
-                    setIsEditingChargeCode(false);
-                    setIsTableCreated(false);
+                    handleResetConfiguration();
                     if (chargeCodeInputRef.current) chargeCodeInputRef.current.blur();
                   }}
                 >
