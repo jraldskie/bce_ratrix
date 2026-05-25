@@ -152,7 +152,9 @@ function RoutePricingTable() {
   const [manualChargeCode, setManualChargeCode] = useState('');
   const chargeCodeInputRef = useRef(null);
   const [isCreateChargeCodeModalOpen, setIsCreateChargeCodeModalOpen] = useState(false);
+  const [isConfirmCreateModalOpen, setIsConfirmCreateModalOpen] = useState(false);
   const [newChargeCodeName, setNewChargeCodeName] = useState('');
+  const [pendingChargeCodeName, setPendingChargeCodeName] = useState('');
   // Configuration Panel State
   const [freightMode, setFreightMode] = useState('');
   const [serviceMode, setServiceMode] = useState('');
@@ -227,6 +229,8 @@ function RoutePricingTable() {
     setIsTableCreated(false);
     setIsEditingChargeCode(false);
     setIsCreateChargeCodeModalOpen(false);
+    setIsConfirmCreateModalOpen(false);
+    setPendingChargeCodeName('');
   }, [freightMode, serviceMode, chargeBasis, pricingModel]);
 
   const handleOpenCreateChargeCodeModal = () => {
@@ -240,10 +244,20 @@ function RoutePricingTable() {
       return;
     }
     const normalizedName = newChargeCodeName.trim();
-    setManualChargeCode(normalizedName);
+    setPendingChargeCodeName(normalizedName);
+    setIsCreateChargeCodeModalOpen(false);
+    setIsConfirmCreateModalOpen(true);
+  };
+
+  const handleConfirmCreateChargeCode = () => {
+    if (!pendingChargeCodeName) {
+      return;
+    }
+    setManualChargeCode(pendingChargeCodeName);
     setIsTableCreated(true);
     setIsEditingChargeCode(false);
-    setIsCreateChargeCodeModalOpen(false);
+    setIsConfirmCreateModalOpen(false);
+    setPendingChargeCodeName('');
   };
 
   const totalPages = useMemo(
@@ -1169,17 +1183,37 @@ function RoutePricingTable() {
           ) : (
             <div
               style={{
-                background: '#ffffff',
-                border: '1px solid #E8EDF2',
-                borderRadius: '12px',
-                padding: '20px',
-                color: '#5c6777',
-                boxShadow: '0 4px 12px rgba(32, 41, 69, 0.08)',
+                minHeight: '56vh',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                width: '100%',
+                borderRadius: '16px',
+                background: 'rgba(255,255,255,0.32)',
+                border: '1px solid rgba(32, 41, 69, 0.09)',
               }}
             >
-              {isConfigurationComplete
-                ? 'Click + beside Charge Code to create and show the table.'
-                : 'Select Freight Mode, Service Mode, Charge Basis, and Charge Option first.'}
+              <div
+                style={{
+                  width: 'min(520px, 90%)',
+                  textAlign: 'center',
+                  padding: '30px 24px',
+                  borderRadius: '14px',
+                  border: '1px dashed rgba(32, 41, 69, 0.2)',
+                  background: 'rgba(255,255,255,0.58)',
+                  color: '#4f5969',
+                }}
+              >
+                <div style={{ fontSize: '2rem', lineHeight: 1, marginBottom: '10px', opacity: 0.72 }}>▦</div>
+                <h3 style={{ margin: '0 0 8px', color: '#2d3648', fontSize: '1.5rem', fontWeight: 800 }}>
+                  No Table Selected
+                </h3>
+                <p style={{ margin: 0, fontSize: '1rem', lineHeight: 1.45 }}>
+                  {isConfigurationComplete
+                    ? 'Click + beside Charge Code to create and show your table.'
+                    : 'Complete Freight Mode, Service Mode, Charge Basis, and Charge Option first.'}
+                </p>
+              </div>
             </div>
           )}
         </div>
@@ -1274,6 +1308,80 @@ function RoutePricingTable() {
                 }}
               >
                 Create
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {isConfirmCreateModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Confirm create table"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(0,0,0,0.42)',
+            zIndex: 2100,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '16px',
+          }}
+        >
+          <div
+            style={{
+              width: '100%',
+              maxWidth: '420px',
+              background: '#ffffff',
+              borderRadius: '12px',
+              border: '1px solid #E8EDF2',
+              boxShadow: '0 18px 40px rgba(32, 41, 69, 0.24)',
+              padding: '18px',
+              color: '#202945',
+            }}
+          >
+            <h3 style={{ margin: '0 0 12px', color: '#202945', fontSize: '1rem', fontWeight: 800 }}>
+              Create Table?
+            </h3>
+            <p style={{ margin: '0 0 14px', color: '#596273', fontSize: '0.92rem', lineHeight: 1.45 }}>
+              You are about to create "{pendingChargeCodeName}".
+            </p>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsConfirmCreateModalOpen(false);
+                }}
+                style={{
+                  height: '38px',
+                  padding: '0 14px',
+                  borderRadius: '6px',
+                  border: '1px solid #c8d1dc',
+                  background: '#ffffff',
+                  color: '#596273',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmCreateChargeCode}
+                style={{
+                  height: '38px',
+                  padding: '0 14px',
+                  borderRadius: '6px',
+                  border: 'none',
+                  background: '#00A39D',
+                  color: '#ffffff',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                Yes, Create
               </button>
             </div>
           </div>
