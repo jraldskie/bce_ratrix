@@ -5,8 +5,14 @@
 }
 
 .route-pricing-container {
+  --main-color: #00A39D;
+  --secondary-color: #202945;
+  --accent-color: #FCE200;
+  --bg-light: #f5f7fa;
+  --muted-color: #7b8087;
+
   width: 100%;
-  background: linear-gradient(135deg, #f5f7fa 0%, #f0f2f5 100%);
+  background: linear-gradient(135deg, var(--bg-light) 0%, #f0f2f5 100%);
   padding: 20px 20px;
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   min-height: 100vh;
@@ -26,7 +32,7 @@
   width: 340px;
   background: white;
   border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(0, 36, 90, 0.12);
+  box-shadow: 0 8px 24px rgba(32, 41, 69, 0.12);
   padding: 28px 24px;
   height: fit-content;
   position: sticky;
@@ -44,9 +50,49 @@
   align-items: center;
 }
 
+.config-collapse-btn {
+  margin-left: auto;
+  background: transparent;
+  border: none;
+  width: 36px;
+  height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--secondary-color);
+}
+.config-collapse-btn:hover {
+  background: rgba(0,0,0,0.03);
+}
+
+.config-panel.collapsed {
+  width: 64px;
+  padding: 12px;
+  overflow: hidden;
+}
+
+.config-panel.collapsed .config-section {
+  display: none;
+}
+
+.config-panel.collapsed .config-header h3 {
+  display: none;
+}
+
+.config-panel.collapsed .freight-icon-btn {
+  padding: 8px;
+  min-height: 48px;
+}
+
+.config-panel.collapsed .freight-label {
+  display: none;
+}
+
 .config-header h3 {
   margin: 0;
-  color: #102a56;
+  color: var(--secondary-color);
   font-size: 0.95rem;
   font-weight: 800;
   letter-spacing: 0.1em;
@@ -62,7 +108,7 @@
   display: block;
   font-size: 0.9rem;
   font-weight: 600;
-  color: #00245A;
+  color: var(--secondary-color);
   margin-bottom: 8px;
 }
 
@@ -92,38 +138,38 @@
 
 .freight-icon {
   font-size: 1.8rem;
-  color: #00245A;
+  color: var(--secondary-color);
   display: block;
 }
 
 .freight-label {
   font-size: 0.8rem;
   font-weight: 600;
-  color: #00245A;
+  color: var(--secondary-color);
   text-align: center;
   line-height: 1.2;
   white-space: normal;
 }
 
 .freight-icon-btn:hover {
-  border-color: #00245A;
-  background: #EEF3FF;
+  border-color: var(--main-color);
+  background: rgba(0, 163, 157, 0.06);
   transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(0, 36, 90, 0.1);
+  box-shadow: 0 4px 8px rgba(32, 41, 69, 0.08);
 }
 
 .freight-icon-btn.active {
-  border-color: #C68A00;
-  background: linear-gradient(135deg, #FFF8E6 0%, #FFF0D9 100%);
-  box-shadow: 0 0 0 3px rgba(198, 138, 0, 0.1);
+  border-color: var(--accent-color);
+  background: linear-gradient(135deg, rgba(252,226,0,0.12) 0%, rgba(252,226,0,0.08) 100%);
+  box-shadow: 0 0 0 3px rgba(252,226,0,0.08);
 }
 
 .freight-icon-btn.active .freight-icon {
-  color: #C68A00;
+  color: var(--accent-color);
 }
 
 .freight-icon-btn.active .freight-label {
-  color: #C68A00;
+  color: var(--accent-color);
   font-weight: 700;
 }
 
@@ -147,7 +193,7 @@
 }
 
 .config-select option {
-  color: #00245A;
+  color: var(--secondary-color);
 }
 
 .config-select option[value=""] {
@@ -155,22 +201,22 @@
 }
 
 .config-select:not([value=""]) {
-  color: #00245A;
+  color: var(--secondary-color);
 }
 
 .config-select.has-value {
-  color: #00245A;
+  color: var(--secondary-color);
 }
 
 .config-select:hover {
-  border-color: #C68A00;
+  border-color: var(--accent-color);
   background-color: #F5F8FC;
 }
 
 .config-select:focus {
   outline: none;
-  border-color: #00245A;
-  box-shadow: 0 0 0 3px rgba(0, 36, 90, 0.1);
+  border-color: var(--secondary-color);
+  box-shadow: 0 0 0 3px rgba(32, 41, 69, 0.08);
 }
 
 /* Charge Code Display */
@@ -182,10 +228,10 @@
   font-size: 0.85rem;
   font-weight: 700;
   background: #fff;
-  color: #00245A;
+  color: var(--secondary-color);
   margin-top: 2px;
   margin-bottom: 0;
-  box-shadow: 0 1px 2px rgba(16, 42, 86, 0.04);
+  box-shadow: 0 1px 2px rgba(32, 41, 69, 0.04);
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -207,7 +253,7 @@
 }
 .charge-code-action-btn:hover {
   background: #e8edf2;
-  color: #00245A !important;
+  color: var(--secondary-color) !important;
 }
 .charge-code-action-btn:active {
   background: #d1d8e0;
@@ -223,7 +269,7 @@
 .pricing-table-wrapper {
   background: white;
   border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(0, 36, 90, 0.12);
+  box-shadow: 0 8px 24px rgba(32, 41, 69, 0.12);
   margin-bottom: 30px;
   overflow-x: auto;
   overflow-y: visible;
@@ -245,12 +291,12 @@
 }
 
 .pricing-table-wrapper::-webkit-scrollbar-thumb {
-  background: #00245A;
+  background: var(--secondary-color);
   border-radius: 10px;
 }
 
 .pricing-table-wrapper::-webkit-scrollbar-thumb:hover {
-  background: #C68A00;
+  background: var(--accent-color);
 }
 
 .pricing-table {
@@ -263,7 +309,7 @@
 }
 
 .pricing-table thead {
-  background: linear-gradient(135deg, #00245A 0%, #003366 100%);
+  background: linear-gradient(135deg, var(--secondary-color) 0%, var(--main-color) 100%);
   position: sticky;
   top: 0;
   z-index: 50;
@@ -273,7 +319,7 @@
   padding: 14px 10px;
   text-align: center;
   font-weight: 600;
-  color: #00245A;
+  color: #ffffff;
   font-size: 0.9rem;
   border-right: 1px solid rgba(198, 138, 0, 0.2);
 }
@@ -313,7 +359,7 @@
   border: 2px solid white;
   border-radius: 5px;
   background: rgba(255, 255, 255, 0.95);
-  color: #00245A;
+  color: var(--secondary-color);
   font-weight: 600;
   text-align: center;
   font-size: 0.85rem;
@@ -323,7 +369,7 @@
 .bracket-input:focus {
   outline: none;
   background: white;
-  box-shadow: 0 0 0 2px rgba(0, 36, 90, 0.3);
+  box-shadow: 0 0 0 2px rgba(32, 41, 69, 0.18);
 }
 
 /* Hide number spinners in bracket/rate inputs so they look like plain fields */
@@ -458,16 +504,16 @@
   font-weight: 600;
   background: #F8FAFC;
   transition: all 0.2s ease;
-  color: #00245A;
+  color: var(--secondary-color);
   line-height: 1.2;
   box-sizing: border-box;
 }
 
 .rate-cell:focus {
   outline: none;
-  border-color: #00245A;
+  border-color: var(--secondary-color);
   background: #F5F8FC;
-  box-shadow: 0 0 0 3px rgba(0, 36, 90, 0.1);
+  box-shadow: 0 0 0 3px rgba(32, 41, 69, 0.08);
 }
 
 
@@ -481,7 +527,7 @@
 
 /* Add Row Button */
 .btn-add-row {
-  background: linear-gradient(135deg, #00245A 0%, #003366 100%);
+  background: linear-gradient(135deg, var(--secondary-color) 0%, var(--main-color) 100%);
   color: white;
   border: none;
   padding: 11px 20px;
@@ -490,7 +536,7 @@
   font-size: 0.85rem;
   font-weight: 600;
   transition: all 0.2s ease;
-  box-shadow: 0 2px 8px rgba(0, 36, 90, 0.15);
+  box-shadow: 0 2px 8px rgba(32, 41, 69, 0.15);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -498,14 +544,14 @@
 }
 
 .btn-add-row:hover {
-  background: linear-gradient(135deg, #003366 0%, #004488 100%);
+  background: linear-gradient(135deg, var(--main-color) 0%, var(--secondary-color) 100%);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 36, 90, 0.25);
+  box-shadow: 0 4px 12px rgba(32, 41, 69, 0.18);
 }
 
 /* Break Weight Button */
 .btn-breakweight {
-  background: linear-gradient(135deg, #00245A 0%, #003366 100%);
+  background: linear-gradient(135deg, var(--secondary-color) 0%, var(--main-color) 100%);
   color: white;
   border: none;
   padding: 11px 18px;
@@ -515,26 +561,26 @@
   font-weight: 600;
   transition: all 0.2s ease;
   white-space: nowrap;
-  box-shadow: 0 2px 8px rgba(0, 36, 90, 0.15);
+  box-shadow: 0 2px 8px rgba(32, 41, 69, 0.15);
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
 .btn-breakweight:hover {
-  background: linear-gradient(135deg, #003366 0%, #004488 100%);
+  background: linear-gradient(135deg, var(--main-color) 0%, var(--secondary-color) 100%);
   transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(0, 36, 90, 0.25);
+  box-shadow: 0 4px 12px rgba(32, 41, 69, 0.18);
 }
 
 /* Scenario Section */
 .scenario-section {
   background: linear-gradient(135deg, #F5F8FC 0%, #FFFBF5 100%);
-  border-left: 5px solid #C68A00;
+  border-left: 5px solid var(--accent-color);
   margin-bottom: 20px;
   border-radius: 8px;
   overflow: hidden;
-  box-shadow: 0 4px 12px rgba(0, 36, 90, 0.08);
+  box-shadow: 0 4px 12px rgba(32, 41, 69, 0.08);
 }
 
 
@@ -544,7 +590,7 @@
   padding: 24px;
   border-radius: 5px;
   margin-bottom: 20px;
-  box-shadow: 0 4px 12px rgba(0, 36, 90, 0.08);
+  box-shadow: 0 4px 12px rgba(32, 41, 69, 0.08);
   border: 1px solid #E8EDF2;
 }
 
@@ -562,7 +608,7 @@
 
 .control-group label {
   font-weight: 600;
-  color: #00245A;
+  color: var(--secondary-color);
   font-size: 0.9rem;
 }
 
@@ -575,20 +621,20 @@
   font-weight: 500;
   background: white;
   transition: all 0.2s ease;
-  color: #00245A;
+  color: var(--secondary-color);
 }
 
 .route-selector:hover,
 .weight-input:hover {
-  border-color: #C68A00;
+  border-color: var(--accent-color);
 }
 
 .route-selector:focus,
 .weight-input:focus {
   outline: none;
-  border-color: #00245A;
+  border-color: var(--secondary-color);
   background: #F5F8FC;
-  box-shadow: 0 0 0 3px rgba(0, 36, 90, 0.1);
+  box-shadow: 0 0 0 3px rgba(32, 41, 69, 0.08);
 }
 
 .rounding-options {
@@ -619,9 +665,9 @@
 }
 
 .rounding-option.active {
-  border-color: #00245A;
+  border-color: var(--secondary-color);
   background: linear-gradient(135deg, #F2F7FF 0%, #ECF3FF 100%);
-  box-shadow: 0 0 0 2px rgba(0, 36, 90, 0.12);
+  box-shadow: 0 0 0 2px rgba(32, 41, 69, 0.08);
 }
 
 .rounding-option input[type="radio"] {
@@ -629,7 +675,7 @@
   width: 16px;
   height: 16px;
   flex-shrink: 0;
-  accent-color: #00245A;
+  accent-color: var(--secondary-color);
 }
 
 .rounding-option span {
@@ -641,7 +687,7 @@
   background: white;
   border-radius: 5px;
   overflow: hidden;
-  box-shadow: 0 4px 12px rgba(0, 36, 90, 0.08);
+  box-shadow: 0 4px 12px rgba(32, 41, 69, 0.08);
   margin-top: 20px;
   border: 1px solid #E8EDF2;
 }
@@ -665,12 +711,12 @@
 }
 
 .formula-table .label {
-  background: linear-gradient(135deg, #00245A 0%, #003366 100%);
+  background: linear-gradient(135deg, var(--secondary-color) 0%, var(--main-color) 100%);
   color: white;
   font-weight: 600;
   width: 160px;
   white-space: nowrap;
-  border-right: 2px solid #C68A00;
+  border-right: 2px solid var(--accent-color);
 }
 
 .formula-table .value {
@@ -679,13 +725,13 @@
 }
 
 .formula-table .total-row .label {
-  background: linear-gradient(135deg, #003366 0%, #00245A 100%);
+  background: linear-gradient(135deg, var(--main-color) 0%, var(--secondary-color) 100%);
 }
 
 .formula-table .total-row .value {
   font-size: 1.3rem;
   font-weight: 700;
-  color: #C68A00;
+  color: var(--accent-color);
 }
 
 /* Responsive Design */
@@ -791,6 +837,76 @@
     width: 100%;
   }
 
+
+/* Palette overrides for Boss Cargo Express */
+.route-pricing-container {
+  --main-color: #00A39D;
+  --secondary-color: #202945;
+  --accent-color: #FCE200;
+}
+
+/* Primary text and labels */
+.route-pricing-container .config-header h3,
+.route-pricing-container .config-label,
+.route-pricing-container .freight-label,
+.route-pricing-container .freight-icon,
+.route-pricing-container .control-group label,
+.route-pricing-container .charge-code-input {
+  color: var(--secondary-color) !important;
+}
+
+/* Buttons */
+.route-pricing-container .btn-add-row,
+.route-pricing-container .btn-breakweight {
+  background: linear-gradient(135deg, var(--secondary-color) 0%, var(--main-color) 100%) !important;
+  color: #fff !important;
+}
+.route-pricing-container .btn-add-row:hover,
+.route-pricing-container .btn-breakweight:hover {
+  background: linear-gradient(135deg, var(--main-color) 0%, var(--secondary-color) 100%) !important;
+}
+
+/* Active accents */
+.route-pricing-container .freight-icon-btn.active {
+  border-color: var(--accent-color) !important;
+  box-shadow: 0 0 0 3px rgba(252,226,0,0.08) !important;
+}
+.route-pricing-container .freight-icon-btn.active .freight-icon,
+.route-pricing-container .freight-icon-btn.active .freight-label {
+  color: var(--accent-color) !important;
+}
+
+/* Table header and totals */
+.route-pricing-container .pricing-table thead {
+  background: linear-gradient(135deg, var(--secondary-color) 0%, var(--main-color) 100%) !important;
+}
+.route-pricing-container .pricing-table th {
+  color: #fff !important;
+}
+.route-pricing-container .formula-table .label {
+  background: linear-gradient(135deg, var(--secondary-color) 0%, var(--main-color) 100%) !important;
+  border-right: 2px solid var(--accent-color) !important;
+}
+.route-pricing-container .formula-table .total-row .value {
+  color: var(--accent-color) !important;
+}
+
+/* Focus states */
+.route-pricing-container .bracket-input:focus,
+.route-pricing-container .rate-cell:focus,
+.route-pricing-container .route-selector:focus,
+.route-pricing-container .weight-input:focus {
+  border-color: var(--secondary-color) !important;
+  box-shadow: 0 0 0 3px rgba(32,41,69,0.08) !important;
+}
+
+/* Scrollbar */
+.route-pricing-container .pricing-table-wrapper::-webkit-scrollbar-thumb {
+  background: var(--secondary-color) !important;
+}
+.route-pricing-container .pricing-table-wrapper::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-color) !important;
+}
   .model-selector label {
     width: 100%;
     text-align: left;
@@ -985,7 +1101,7 @@
 .pricing-title {
   font-size: 2.1rem;
   font-weight: 800;
-  color: #00245A;
+  color: var(--secondary-color);
   margin: 0 0 2px 0;
   letter-spacing: 0.5px;
 }
@@ -1069,7 +1185,7 @@
   background: #e9ecef;
   border: 1px solid #a9afb6;
   border-radius: 14px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 8px rgba(32,41,69,0.06);
   margin-bottom: 14px;
   overflow-x: auto;
   overflow-y: hidden;
@@ -1102,12 +1218,12 @@
 }
 
 .pricing-table thead {
-  background: #00245A;
+  background: linear-gradient(135deg, var(--secondary-color) 0%, var(--main-color) 100%);
 }
 
 .pricing-table th {
   color: #ffffff;
-  background: #00245A;
+  background: transparent;
   border-right: 1px solid #a9afb6;
   border-bottom: 1px solid #a9afb6;
   font-weight: 700;
@@ -1133,13 +1249,13 @@
   font-size: 1rem;
   font-weight: 800;
   letter-spacing: 0.01em;
-  background: #00245A;
+  background: linear-gradient(135deg, var(--secondary-color) 0%, var(--main-color) 100%);
   border-right: 0;
 }
 
 .th-breakweight {
   min-width: 140px;
-  background: #00245A;
+  background: linear-gradient(135deg, var(--secondary-color) 0%, var(--main-color) 100%);
 }
 
 .th-action {
@@ -1175,7 +1291,7 @@
   border: 1px solid #a9afb6;
   border-radius: 5px;
   background: #f5f5f5;
-  color: #00245A;
+  color: var(--secondary-color);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.7), 0 1px 2px rgba(0, 0, 0, 0.08);
 }
 
@@ -1187,7 +1303,7 @@
 .model-selector select:hover,
 .route-selector:hover,
 .weight-input:hover {
-  border-color: #c99a25;
+  border-color: var(--accent-color);
 }
 
 .location-select {
@@ -1196,7 +1312,7 @@
   padding: 6px 10px;
   font-size: 0.9rem;
   font-weight: 500;
-  color: #00245A;
+  color: var(--secondary-color);
   appearance: none;
   -webkit-appearance: none;
   -moz-appearance: none;
@@ -1233,12 +1349,12 @@
 }
 
 .react-select__control:hover {
-  border-color: #c99a25;
+  border-color: var(--accent-color);
 }
 
 .react-select__control--is-focused {
-  border-color: #2e73ff;
-  box-shadow: 0 0 0 2px rgba(46,115,255,0.18);
+  border-color: var(--secondary-color);
+  box-shadow: 0 0 0 2px rgba(32,41,69,0.08);
 }
 
 .react-select__placeholder {
@@ -1247,7 +1363,7 @@
 }
 
 .react-select__single-value {
-  color: #00245A;
+  color: var(--secondary-color);
   font-weight: 500;
 }
 

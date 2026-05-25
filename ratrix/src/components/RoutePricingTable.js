@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import Select, { components as RSComponents } from 'react-select';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPlus, faChevronDown, faPlane, faTruck, faShip, faPen, faTrash } from '@fortawesome/free-solid-svg-icons';
+import { faPlus, faChevronDown, faChevronLeft, faChevronRight, faPlane, faTruck, faShip, faPen, faTrash } from '@fortawesome/free-solid-svg-icons';
 import { fetchPhilippinesLocations } from '../utils/locations';
 import {
   calculateFixedBracketPricing,
@@ -155,6 +155,7 @@ function RoutePricingTable() {
   const [freightMode, setFreightMode] = useState('');
   const [serviceMode, setServiceMode] = useState('');
   const [chargeBasis, setChargeBasis] = useState('');
+  const [isConfigCollapsed, setIsConfigCollapsed] = useState(false);
 
   // Pricing Model State
   const [pricingModel, setPricingModel] = useState('');
@@ -508,9 +509,17 @@ function RoutePricingTable() {
       {/* Main Layout: Config + Table */}
       <div className="pricing-layout-wrapper">
         {/* LEFT PANEL: Configuration */}
-        <div className="config-panel">
+        <div className={`config-panel ${isConfigCollapsed ? 'collapsed' : ''}`}>
           <div className="config-header">
             <h3>CONFIGURATION</h3>
+            <button
+              type="button"
+              className="config-collapse-btn"
+              aria-label={isConfigCollapsed ? 'Expand configuration' : 'Collapse configuration'}
+              onClick={() => setIsConfigCollapsed(prev => !prev)}
+            >
+              <FontAwesomeIcon icon={isConfigCollapsed ? faChevronRight : faChevronLeft} />
+            </button>
           </div>
           {/* Freight Mode */}
           <div className="config-section">
@@ -711,24 +720,22 @@ function RoutePricingTable() {
                     <>
                       <th className="th-bracket">
                         <div className="bracket-edit">
-                          <input
-                            type="number"
-                            value={routes[0]?.rates[0]?.minWeight ?? ''}
-                            onChange={(e) => updateBracket(0, 'minWeight', e.target.value)}
-                            readOnly
-                            aria-readonly="true"
-                            disabled
-                            className="bracket-input"
-                            title="Min weight"
-                          />
+                            <input
+                              type="number"
+                              value={routes[0]?.rates[0]?.minWeight ?? ''}
+                              readOnly
+                              aria-readonly="true"
+                              disabled
+                              className="bracket-input"
+                              title="Min weight"
+                            />
                           <span className="bracket-dash">-</span>
-                          <input
-                            type="number"
-                            value={routes[0]?.rates[0]?.maxWeight ?? ''}
-                            onChange={(e) => updateBracket(0, 'maxWeight', e.target.value)}
-                            className="bracket-input"
-                            title="Max weight"
-                          />
+                            <RateInput
+                              value={routes[0]?.rates[0]?.maxWeight ?? ''}
+                              onChange={(val) => updateBracket(0, 'maxWeight', val)}
+                              className="bracket-input"
+                              title="Max weight"
+                            />
                         </div>
                       </th>
                       <th className="th-bracket">Excess</th>
@@ -742,7 +749,6 @@ function RoutePricingTable() {
                               <input
                                 type="number"
                                 value={rate.minWeight === '' ? '' : rate.minWeight}
-                                onChange={(e) => updateBracket(idx, 'minWeight', e.target.value)}
                                 readOnly
                                 aria-readonly="true"
                                 disabled
@@ -750,10 +756,9 @@ function RoutePricingTable() {
                                 title="Min weight"
                               />
                               <span className="bracket-dash">-</span>
-                              <input
-                                type="number"
+                              <RateInput
                                 value={rate.maxWeight === '' ? '' : rate.maxWeight}
-                                onChange={(e) => updateBracket(idx, 'maxWeight', e.target.value)}
+                                onChange={(val) => updateBracket(idx, 'maxWeight', val)}
                                 className="bracket-input"
                                 title="Max weight"
                               />
