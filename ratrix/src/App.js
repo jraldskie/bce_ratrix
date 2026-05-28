@@ -4,12 +4,12 @@ import RoutePricingTable from './components/RoutePricingTable';
 import Header from './components/Header';
 import Sidebar from './components/Sidebar';
 import Footer from './components/Footer';
-import AboutSection from './components/AboutSection';
+import SavedWorkspace from './components/SavedWorkspace';
 import { loadSavedRates, persistSavedRates, upsertSavedRate } from './utils/savedRates';
 
 const sidebarItems = [
   { label: 'Pricing Model', view: 'pricing', active: true },
-  { label: 'About', view: 'about' },
+  { label: 'Saved Workspace', view: 'about' },
 ];
 
 function App() {
@@ -66,7 +66,7 @@ function App() {
             onEditingSnapshotApplied={() => setEditingSnapshot(null)}
           />
         ) : (
-          <AboutSection savedItems={savedItems} onEditItem={handleEditSavedItem} />
+          <SavedWorkspace savedItems={savedItems} onEditItem={handleEditSavedItem} />
         )}
       </main>
 

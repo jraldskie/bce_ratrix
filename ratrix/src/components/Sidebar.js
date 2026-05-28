@@ -32,8 +32,8 @@ export default function Sidebar({ id = 'app-sidebar', menuOpen, toggleMenu, item
               onClick={item.onClick}
             >
               <span className="menu-item-icon" aria-hidden="true">
-                {/* Fallback icons based on label */}
-                <FontAwesomeIcon icon={item.label === 'About' ? faCircleInfo : faChartPie} />
+                {/* Fallback icons based on view */}
+                <FontAwesomeIcon icon={item.view === 'about' ? faCircleInfo : faChartPie} />
               </span>
               <span className="menu-item-label">{item.label}</span>
             </button>

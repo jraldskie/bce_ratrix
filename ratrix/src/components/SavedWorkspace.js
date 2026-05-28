@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faClock, faEye, faPenToSquare, faFolderOpen, faLayerGroup } from '@fortawesome/free-solid-svg-icons';
-import '../styles/AboutSection.css';
+import '../styles/SavedWorkspace.css';
 import { formatSavedRateDate } from '../utils/savedRates';
 
-function AboutSection({ savedItems = [], onEditItem }) {
+function SavedWorkspace({ savedItems = [], onEditItem }) {
   const [activeItem, setActiveItem] = useState(null);
 
   const sortedItems = useMemo(() => {
@@ -144,4 +144,4 @@ function AboutSection({ savedItems = [], onEditItem }) {
   );
 }
 
-export default AboutSection;
+export default SavedWorkspace;
