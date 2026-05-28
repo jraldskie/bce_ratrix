@@ -20,12 +20,10 @@ function SavedWorkspace({ savedItems = [], onEditItem }) {
   return (
     <section className="about-section">
       <div className="about-hero">
-        <div>
-          <span className="about-kicker">Saved workspace</span>
-          <h2>About Section</h2>
-          <p>
-            Here you can review the rate tables you already saved, open a quick preview, or jump back to edit a record.
-          </p>
+        <div className="about-hero-left">
+          <span className="about-kicker">SAVED WORKSPACE</span>
+          <h2 className="about-heading">Saved Workspace</h2>
+          <p className="about-sub">Here you can review the rate tables you already saved, open a quick preview, or jump back to edit a record.</p>
         </div>
         <div className="about-summary-card">
           <FontAwesomeIcon icon={faLayerGroup} className="about-summary-icon" />
@@ -46,14 +44,14 @@ function SavedWorkspace({ savedItems = [], onEditItem }) {
             <article className="about-item-card" key={item.id}>
               <div className="about-item-main">
                 <div className="about-item-title-row">
-                  <div>
-                    <h3>{item.chargeCode || item.title || 'Untitled rate table'}</h3>
-                    <p>{item.modelName || 'Rate table snapshot'}</p>
+                  <div className="about-item-title">
+                    <h3 className="about-item-name">{item.chargeCode || item.title || 'Untitled rate table'}</h3>
+                    <p className="about-item-sub">{item.modelName || 'Rate table snapshot'}</p>
                   </div>
-                  <span className="about-item-meta">
+                  <div className="about-item-meta">
                     <FontAwesomeIcon icon={faClock} />
-                    {formatSavedRateDate(item.savedAt)}
-                  </span>
+                    <span className="about-item-date">{formatSavedRateDate(item.savedAt)}</span>
+                  </div>
                 </div>
 
                 <div className="about-badges">
