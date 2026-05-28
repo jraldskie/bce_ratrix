@@ -483,30 +483,29 @@
   flex-shrink: 0;
 }
 
-.td-action {
-  text-align: center;
-  height: 68px;
-  vertical-align: middle;
-  min-width: 48px;
-  flex-shrink: 0;
+
+.btn-add-row {
+  background: #4CB6BD;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 0 22px;
+  min-height: 42px;
+  cursor: pointer;
+  transition: background 0.18s, color 0.18s, opacity 0.18s;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  box-shadow: none;
 }
 
 
-/* Rate Input Cell */
-.rate-cell {
-  width: 100%;
-  height: 36px;
-  padding: 4px 8px;
-  border: 2px solid #E0E7F1;
-  border-radius: 5px;
-  font-size: 0.9rem;
-  text-align: center;
-  font-weight: 600;
-  background: #F8FAFC;
-  transition: all 0.2s ease;
-  color: var(--secondary-color);
-  line-height: 1.2;
-  box-sizing: border-box;
+.btn-add-row:hover:not(:disabled) {
+  background: #389fa7;
+  color: #fff;
 }
 
 .rate-cell:focus {
@@ -802,6 +801,10 @@
     margin-left: 0;
   }
 
+  .pricing-actions-right {
+    justify-content: flex-start;
+  }
+
   .pricing-controls {
     flex-direction: column;
     align-items: stretch;
@@ -825,6 +828,11 @@
     width: 100%;
     max-width: 220px;
     min-width: 0;
+  }
+
+  .btn-save-table {
+    width: 100%;
+    max-width: 220px;
   }
 
   .pricing-header {
@@ -1147,6 +1155,50 @@
   align-items: center;
   gap: 12px;
   min-height: 1px;
+}
+
+
+
+
+.btn-save-table {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 22px;
+  border-radius: 8px;
+  border: none;
+  background: #4CB6BD;
+  color: #fff;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  box-shadow: none;
+  transition: background 0.18s, color 0.18s, opacity 0.18s;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.btn-save-table.solid {
+  background: #4CB6BD;
+  border: none;
+  color: #fff;
+}
+
+.btn-save-table.solid:hover:not(:disabled),
+.btn-save-table:hover:not(:disabled) {
+  background: #389fa7;
+  color: #fff;
+}
+
+.btn-save-table.disabled,
+.btn-save-table:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+  box-shadow: none;
+  background: #b7c0c8 !important;
+  border-color: #b7c0c8 !important;
+  color: #fff !important;
 }
 
 .content-panel {

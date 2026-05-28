@@ -23,19 +23,20 @@ export default function Sidebar({ id = 'app-sidebar', menuOpen, toggleMenu, item
       <ul className="menu-list">
         {items.map((item) => (
           <li key={item.label}>
-            <a
-              href={item.href}
+            <button
+              type="button"
               title={item.label}
               aria-label={item.label}
               aria-current={item.active ? 'page' : undefined}
-              className={item.active ? 'active' : ''}
+              className={`menu-item-button ${item.active ? 'active' : ''}`}
+              onClick={item.onClick}
             >
               <span className="menu-item-icon" aria-hidden="true">
                 {/* Fallback icons based on label */}
                 <FontAwesomeIcon icon={item.label === 'About' ? faCircleInfo : faChartPie} />
               </span>
               <span className="menu-item-label">{item.label}</span>
-            </a>
+            </button>
           </li>
         ))}
       </ul>

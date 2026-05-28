@@ -48,7 +48,8 @@
   margin: 0;
 }
 
-.menu-list a {
+.menu-list a,
+.menu-item-button {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -58,6 +59,12 @@
   font-size: 0.85rem;
   white-space: nowrap;
   line-height: 1.25;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
 }
 
 .menu-item-icon {
@@ -77,20 +84,24 @@
   transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-.menu-list a:hover {
+.menu-list a:hover,
+.menu-item-button:hover {
   background: rgba(255,255,255,0.04);
 }
 
-.menu-list a:hover .menu-item-icon {
+.menu-list a:hover .menu-item-icon,
+.menu-item-button:hover .menu-item-icon {
   color: #00A39D;
 }
 
-.menu-list a.active {
+.menu-list a.active,
+.menu-item-button.active {
   background: rgba(255, 255, 255, 0.06);
   box-shadow: inset 3px 0 0 #00A39D;
 }
 
-.menu-list a.active .menu-item-icon {
+.menu-list a.active .menu-item-icon,
+.menu-item-button.active .menu-item-icon {
   color: #00A39D;
 }
 
@@ -139,7 +150,8 @@
     gap: 12px;
   }
 
-  .menu-list a {
+  .menu-list a,
+  .menu-item-button {
     padding: 14px 16px 14px 30px;
     font-size: 0.95rem;
   }
@@ -158,7 +170,8 @@
   }
 
   /* Make menu items taller and more tappable on mobile */
-  .menu-list a {
+  .menu-list a,
+  .menu-item-button {
     padding: 16px 18px;
     font-size: 1rem;
   }
@@ -208,7 +221,8 @@
     z-index: 1210;
   }
 
-  .menu-list a { padding-left: 22px; }
+  .menu-list a,
+  .menu-item-button { padding-left: 22px; }
 }
 
 @media (max-width: 480px) {
@@ -223,7 +237,8 @@
     padding: 16px 12px 10px;
   }
 
-  .menu-list a {
+  .menu-list a,
+  .menu-item-button {
     font-size: 0.92rem;
     padding: 15px 14px 15px 30px;
   }

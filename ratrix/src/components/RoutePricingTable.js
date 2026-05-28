@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import Select, { components as RSComponents } from 'react-select';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faPlus, faChevronDown, faChevronLeft, faChevronRight, faPlane, faTruck, faShip, faPen, faTrash } from '@fortawesome/free-solid-svg-icons';
+import { faPlus, faChevronDown, faChevronLeft, faChevronRight, faPlane, faTruck, faShip, faPen, faTrash, faFloppyDisk } from '@fortawesome/free-solid-svg-icons';
 import { fetchPhilippinesLocations } from '../utils/locations';
 import {
   calculateFixedBracketPricing,
@@ -13,6 +13,7 @@ import {
   calculateMinimumExcessBracketPricing,
   formatPrice,
 } from '../utils/calculations';
+import { createSavedRateId } from '../utils/savedRates';
 import '../styles/RoutePricingTable.css';
 
 const PRICING_MODELS = [
@@ -78,7 +79,7 @@ const DEFAULT_MULTI_BRACKET_RATES = [
   { minWeight: '', maxWeight: '', rate: '' },
 ];
 
-function RoutePricingTable() {
+function RoutePricingTable({ onSaveSnapshot, onOpenSavedItems, editingSnapshot, editRequestToken, onEditingSnapshotApplied }) {
   // Small controlled input that displays a '0' when underlying value is empty,
   // but allows the user to Backspace/Delete to clear it.
   const RateInput = ({ value, step = '0.01', className, onChange, ...rest }) => {
@@ -180,6 +181,10 @@ function RoutePricingTable() {
   const [currentPage, setCurrentPage] = useState(1);
   const [rowsPerPage, setRowsPerPage] = useState(5);
   const [locations, setLocations] = useState([]);
+  const [savedSnapshotId, setSavedSnapshotId] = useState(null);
+  const [savedCreatedAt, setSavedCreatedAt] = useState(null);
+  const [isSaveSuccessModalOpen, setIsSaveSuccessModalOpen] = useState(false);
+  const isHydratingSnapshotRef = useRef(false);
 
   // Generate Charge Code
   const autoChargeCode = useMemo(() => {
@@ -226,6 +231,11 @@ function RoutePricingTable() {
 
   // Require creating the table again whenever configuration changes.
   useEffect(() => {
+    if (isHydratingSnapshotRef.current) {
+      isHydratingSnapshotRef.current = false;
+      return;
+    }
+
     setIsTableCreated(false);
     setIsEditingChargeCode(false);
     setIsCreateChargeCodeModalOpen(false);
@@ -268,6 +278,8 @@ function RoutePricingTable() {
     setIsCreateChargeCodeModalOpen(false);
     setIsConfirmCreateModalOpen(false);
     setIsTableCreated(false);
+    setSavedSnapshotId(null);
+    setSavedCreatedAt(null);
 
     setFreightMode('');
     setServiceMode('');
@@ -286,6 +298,119 @@ function RoutePricingTable() {
     setSelectedRouteId(1);
     setTestWeight('');
     setCurrentPage(1);
+  };
+
+  const hydrateSnapshot = useCallback((snapshot) => {
+    if (!snapshot) {
+      return;
+    }
+
+    isHydratingSnapshotRef.current = true;
+
+    setFreightMode(snapshot.freightMode || '');
+    setServiceMode(snapshot.serviceMode || '');
+    setChargeBasis(snapshot.chargeBasis || '');
+    setPricingModel(snapshot.pricingModel || '');
+    setManualChargeCode(snapshot.chargeCode || snapshot.title || '');
+    setNewChargeCodeName(snapshot.chargeCode || snapshot.title || '');
+    setPendingChargeCodeName('');
+    setIsEditingChargeCode(false);
+    setIsCreateChargeCodeModalOpen(false);
+    setIsConfirmCreateModalOpen(false);
+    setIsSaveSuccessModalOpen(false);
+    setIsTableCreated(true);
+    setRoutes((snapshot.routes || []).length > 0
+      ? snapshot.routes.map((route, routeIndex) => ({
+          ...route,
+          id: route.id ?? routeIndex + 1,
+          rates: (route.rates || []).map((rate) => ({ ...rate })),
+        }))
+      : [{
+          id: 1,
+          origin: '',
+          destination: '',
+          excessRate: '',
+          rates: DEFAULT_FIXED_RATES.map((rate) => ({ ...rate })),
+        }]
+    );
+    setSelectedRouteId(snapshot.selectedRouteId || snapshot.routes?.[0]?.id || 1);
+    setTestWeight(snapshot.testWeight || '');
+    setRoundingMode(snapshot.roundingMode || 'exact');
+    setRowsPerPage(snapshot.rowsPerPage || 5);
+    setCurrentPage(snapshot.currentPage || 1);
+    setSavedSnapshotId(snapshot.id || null);
+    setSavedCreatedAt(snapshot.createdAt || snapshot.savedAt || new Date().toISOString());
+
+    if (onEditingSnapshotApplied) {
+      onEditingSnapshotApplied();
+    }
+  }, [onEditingSnapshotApplied]);
+
+  const buildSnapshot = useCallback(() => {
+    const freightModeLabel = freightMode === 'air' ? 'Air' : freightMode === 'land' ? 'Land' : 'Sea';
+    const serviceModeLabel = serviceMode === 'port-to-port'
+      ? 'Port to Port'
+      : serviceMode === 'port-to-door'
+        ? 'Port to Door'
+        : serviceMode === 'door-to-port'
+          ? 'Door to Port'
+          : 'Door to Door';
+    const chargeBasisLabel = chargeBasis === 'kilo' ? 'Kilo' : 'CBM';
+    const pricingModelLabel = PRICING_MODELS.find((model) => model.id === pricingModel)?.name || 'Rate Table';
+
+    return {
+      id: savedSnapshotId || createSavedRateId(),
+      title: chargeCode?.trim() || pricingModelLabel,
+      chargeCode: chargeCode?.trim() || '',
+      modelName: pricingModelLabel,
+      freightMode,
+      freightModeLabel,
+      serviceMode,
+      serviceModeLabel,
+      chargeBasis,
+      chargeBasisLabel,
+      pricingModel,
+      pricingModelLabel,
+      routes: routes.map((route) => ({
+        ...route,
+        rates: route.rates.map((rate) => ({ ...rate })),
+      })),
+      selectedRouteId,
+      testWeight,
+      roundingMode,
+      rowsPerPage,
+      currentPage,
+      createdAt: savedCreatedAt || new Date().toISOString(),
+      savedAt: new Date().toISOString(),
+    };
+  }, [chargeCode, chargeBasis, currentPage, freightMode, pricingModel, routes, roundingMode, rowsPerPage, savedCreatedAt, selectedRouteId, serviceMode, testWeight, savedSnapshotId]);
+
+  const isRouteComplete = useCallback((route) => {
+    const hasBaseFields = Boolean(route.origin && route.destination);
+
+    if (!hasBaseFields) {
+      return false;
+    }
+
+    if (pricingModel === 'excess' || pricingModel === 'minExcess') {
+      return Boolean(route.rates?.[0]?.maxWeight !== '' && route.rates?.[0]?.rate !== '' && route.excessRate !== '');
+    }
+
+    return route.rates?.every((rate) => rate.maxWeight !== '' && rate.rate !== '') ?? false;
+  }, [pricingModel]);
+
+  const canSaveCurrentTable = isTableCreated && isConfigurationComplete && routes.length > 0 && routes.every(isRouteComplete);
+
+  const handleSaveCurrentTable = () => {
+    if (!canSaveCurrentTable) {
+      return;
+    }
+
+    const snapshot = buildSnapshot();
+    setSavedSnapshotId(snapshot.id);
+    setSavedCreatedAt(snapshot.createdAt);
+    onSaveSnapshot?.(snapshot);
+    setIsSaveSuccessModalOpen(true);
   };
 
   const totalPages = useMemo(
@@ -315,6 +440,12 @@ function RoutePricingTable() {
       isMounted = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (editingSnapshot) {
+      hydrateSnapshot(editingSnapshot);
+    }
+  }, [editRequestToken, editingSnapshot, hydrateSnapshot]);
 
   const locationOptions = useMemo(() => locations.map(l => ({ value: l, label: l })), [locations]);
   const routeOptions = useMemo(() => routes.map(r => ({
@@ -793,7 +924,18 @@ function RoutePricingTable() {
               {/* Model selector moved to config panel */}
             </div>
 
-            <div className="pricing-actions-right" aria-label="Future save actions" />
+            <div className="pricing-actions-right">
+              <button
+                type="button"
+                className={`btn-save-table solid${canSaveCurrentTable ? '' : ' disabled'}`}
+                onClick={handleSaveCurrentTable}
+                disabled={!canSaveCurrentTable}
+                title={canSaveCurrentTable ? 'Save this rate table' : 'Fill all fields before saving'}
+              >
+                <FontAwesomeIcon icon={faFloppyDisk} style={{ marginRight: 8, fontSize: '1.1em' }} />
+                Save
+              </button>
+            </div>
 
           </div>
 
@@ -1407,6 +1549,80 @@ function RoutePricingTable() {
                 }}
               >
                 Yes, Create
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {isSaveSuccessModalOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Saved successfully"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(0,0,0,0.42)',
+            zIndex: 2150,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '16px',
+          }}
+        >
+          <div
+            style={{
+              width: '100%',
+              maxWidth: '440px',
+              background: '#ffffff',
+              borderRadius: '14px',
+              border: '1px solid #E8EDF2',
+              boxShadow: '0 18px 40px rgba(32, 41, 69, 0.24)',
+              padding: '20px',
+            }}
+          >
+            <h3 style={{ margin: '0 0 10px', color: '#202945', fontSize: '1.05rem', fontWeight: 800 }}>
+              Successfully saved
+            </h3>
+            <p style={{ margin: '0 0 18px', color: '#596273', fontSize: '0.94rem', lineHeight: 1.5 }}>
+              Your pricing table has been stored in the saved items page.
+            </p>
+            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px', flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={() => setIsSaveSuccessModalOpen(false)}
+                style={{
+                  height: '40px',
+                  padding: '0 14px',
+                  borderRadius: '8px',
+                  border: '1px solid #c8d1dc',
+                  background: '#ffffff',
+                  color: '#596273',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Keep Editing
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setIsSaveSuccessModalOpen(false);
+                  onOpenSavedItems?.();
+                }}
+                style={{
+                  height: '40px',
+                  padding: '0 14px',
+                  borderRadius: '8px',
+                  border: 'none',
+                  background: '#00A39D',
+                  color: '#ffffff',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                }}
+              >
+                View Saved Items
               </button>
             </div>
           </div>
