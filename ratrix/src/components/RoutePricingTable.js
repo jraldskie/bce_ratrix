@@ -777,24 +777,23 @@ function RoutePricingTable() {
             <>
           {/* 🔥 SECOND ROW: Controls + Buttons */}
           <div className="pricing-controls-row">
-
             <div className="pricing-controls">
+              <div className="add-row-section">
+                <button className="btn-add-row" onClick={addRow} aria-label="Add Row">
+                  <PlusIcon />
+                  <span>Add Route</span>
+                </button>
+                {pricingModel !== 'excess' && pricingModel !== 'minExcess' && (
+                  <button className="btn-breakweight" onClick={addBreakweight} aria-label="Add Weight Column">
+                    <PlusIcon />
+                    <span>Add Weighted Column</span>
+                  </button>
+                )}
+              </div>
               {/* Model selector moved to config panel */}
             </div>
 
-            {/* 🔥 Buttons on the right */}
-            <div className="add-row-section">
-              <button className="btn-add-row" onClick={addRow} aria-label="Add Row">
-                <PlusIcon />
-                <span>Add Route</span>
-              </button>
-              {pricingModel !== 'excess' && pricingModel !== 'minExcess' && (
-                <button className="btn-breakweight" onClick={addBreakweight} aria-label="Add Weight Column">
-                  <PlusIcon />
-                  <span>Add Weighted Column</span>
-                </button>
-              )}
-            </div>
+            <div className="pricing-actions-right" aria-label="Future save actions" />
 
           </div>
 
