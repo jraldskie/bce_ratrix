@@ -194,14 +194,14 @@
 }
 
 .about-action-btn.solid {
-  background: #4CB6BD;
+  background: #202945;
   color: #fff;
   box-shadow: none;
 }
 
 .about-action-btn.solid:hover:not(:disabled),
 .about-action-btn.solid:focus-visible {
-  background: #389fa7;
+  background: #00A39D;
   color: #fff;
 }
 

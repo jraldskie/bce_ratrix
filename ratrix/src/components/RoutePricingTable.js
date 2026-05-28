@@ -852,11 +852,10 @@ function RoutePricingTable({ onSaveSnapshot, onOpenSavedItems, editingSnapshot, 
               />
               {!isTableCreated && (
                 <button
-                  className="charge-code-action-btn"
+                  className="charge-code-action-btn charge-code-action-btn--solid"
                   title="Create table from this configuration"
                   type="button"
                   tabIndex={-1}
-                  style={{ background: 'none', border: 'none', padding: 0, margin: 0, cursor: 'pointer', color: '#00A39D', fontSize: '1.25rem', display: 'flex', alignItems: 'center' }}
                   onClick={handleOpenCreateChargeCodeModal}
                 >
                   <FontAwesomeIcon icon={faPlus} />
@@ -864,11 +863,10 @@ function RoutePricingTable({ onSaveSnapshot, onOpenSavedItems, editingSnapshot, 
               )}
               {isTableCreated && !isEditingChargeCode && (
                 <button
-                  className="charge-code-action-btn"
+                  className="charge-code-action-btn charge-code-action-btn--solid"
                   title="Edit Charge Code"
                   type="button"
                   tabIndex={-1}
-                  style={{ background: 'none', border: 'none', padding: 0, margin: 0, cursor: 'pointer', color: '#bfc6d1', fontSize: '1.1rem', display: 'flex', alignItems: 'center' }}
                   onClick={() => {
                     setManualChargeCode(chargeCode === '---' ? '' : chargeCode);
                     setIsEditingChargeCode(true);
@@ -1460,19 +1458,10 @@ function RoutePricingTable({ onSaveSnapshot, onOpenSavedItems, editingSnapshot, 
                 Cancel
               </button>
               <button
+                className="charge-code-modal-btn charge-code-modal-btn--secondary"
                 type="button"
                 onClick={handleCreateChargeCode}
                 disabled={!canCreateChargeCode}
-                style={{
-                  height: '38px',
-                  padding: '0 14px',
-                  borderRadius: '6px',
-                  border: 'none',
-                  background: canCreateChargeCode ? '#00A39D' : '#b7c0c8',
-                  color: '#ffffff',
-                  fontWeight: 700,
-                  cursor: canCreateChargeCode ? 'pointer' : 'not-allowed',
-                }}
               >
                 Create
               </button>
@@ -1535,18 +1524,9 @@ function RoutePricingTable({ onSaveSnapshot, onOpenSavedItems, editingSnapshot, 
                 Cancel
               </button>
               <button
+                className="charge-code-modal-btn"
                 type="button"
                 onClick={handleConfirmCreateChargeCode}
-                style={{
-                  height: '38px',
-                  padding: '0 14px',
-                  borderRadius: '6px',
-                  border: 'none',
-                  background: '#00A39D',
-                  color: '#ffffff',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                }}
               >
                 Yes, Create
               </button>

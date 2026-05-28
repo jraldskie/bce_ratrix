@@ -236,27 +236,66 @@
 }
 
 .charge-code-action-btn {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   width: 32px;
   height: 32px;
-  border-radius: 6px;
+  border-radius: 8px;
   border: none;
-  background: #23272f0a;
   margin-left: 2px;
   margin-right: 2px;
-  transition: background 0.15s, color 0.15s;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
   font-size: 1.1rem;
   cursor: pointer;
   outline: none;
 }
+.charge-code-action-btn--solid {
+  background: var(--secondary-color);
+  color: #ffffff;
+  box-shadow: none;
+}
+.charge-code-action-btn--solid:hover {
+  background: var(--main-color);
+  color: #ffffff !important;
+  transform: translateY(-1px);
+}
+.charge-code-action-btn--solid:active {
+  transform: translateY(0);
+}
+.charge-code-action-btn--solid svg {
+  color: #ffffff;
+}
 .charge-code-action-btn:hover {
-  background: #e8edf2;
   color: var(--secondary-color) !important;
 }
 .charge-code-action-btn:active {
-  background: #d1d8e0;
+  transform: translateY(0);
+}
+
+.charge-code-modal-btn {
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: none;
+  background: var(--secondary-color);
+  color: #ffffff;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.charge-code-modal-btn:hover:not(:disabled) {
+  background: var(--main-color);
+}
+
+.charge-code-modal-btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.charge-code-modal-btn:disabled {
+  background: #b7c0c8;
+  cursor: not-allowed;
 }
 
 .content-panel {
@@ -1168,7 +1207,7 @@
   padding: 0 22px;
   border-radius: 8px;
   border: none;
-  background: #4CB6BD;
+  background: var(--secondary-color);
   color: #fff;
   font-weight: 700;
   font-size: 1rem;
@@ -1180,14 +1219,14 @@
 }
 
 .btn-save-table.solid {
-  background: #4CB6BD;
+  background: var(--secondary-color);
   border: none;
   color: #fff;
 }
 
 .btn-save-table.solid:hover:not(:disabled),
 .btn-save-table:hover:not(:disabled) {
-  background: #389fa7;
+  background: var(--main-color);
   color: #fff;
 }
 
