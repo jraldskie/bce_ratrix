@@ -12,9 +12,32 @@
   --sidebar-hover-bg: rgba(255, 255, 255, 0.04);
   --sidebar-active-accent: var(--accent-color);
   --sidebar-icon-accent: var(--accent-color);
+  --bg-primary: #f5f8fc;
+  --bg-secondary: #eef3fb;
+  --text-primary: #102a56;
+  --text-secondary: #5a6b82;
+  --border-color: #e0e6f2;
+  --input-bg: #ffffff;
+  --input-border: #d0d8e8;
+  --table-header-bg: #f0f4fa;
+  --table-row-hover: #f9fbfd;
   min-height: 100vh;
-  background: linear-gradient(180deg, #f5f8fc 0%, #eef3fb 100%);
-  color: #102a56;
+  background: linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+  color: var(--text-primary);
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+/* Dark mode styles */
+:root.dark-mode .App {
+  --bg-primary: #1a1f2e;
+  --bg-secondary: #242d3d;
+  --text-primary: #e8eef5;
+  --text-secondary: #a8b2c1;
+  --border-color: #3a4555;
+  --input-bg: #2a3142;
+  --input-border: #404a5e;
+  --table-header-bg: #2a3142;
+  --table-row-hover: #2f3a4d;
 }
 
 .App.menu-open {
@@ -84,6 +107,10 @@
     opacity: 0;
     transition: opacity 0.22s ease;
     pointer-events: none;
+  }
+
+  :root.dark-mode .backdrop {
+    background: rgba(0, 0, 0, 0.7);
   }
 
   .App.menu-open .backdrop {

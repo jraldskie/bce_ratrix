@@ -14,7 +14,11 @@
   justify-content: center;
   letter-spacing: 0.02em;
   z-index: 999;
-  transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.2s ease;
+}
+
+:root.dark-mode .app-footer {
+  background: #1a1f2e;
 }
 
 @media (max-width: 480px) {

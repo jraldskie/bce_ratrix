@@ -2,6 +2,7 @@ import React, { useState, useCallback, useMemo, useEffect, useRef } from 'react'
 import Select, { components as RSComponents } from 'react-select';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faPlus, faChevronDown, faChevronLeft, faChevronRight, faPlane, faTruck, faShip, faPen, faTrash, faFloppyDisk } from '@fortawesome/free-solid-svg-icons';
+import { useTheme } from '../contexts/ThemeContext';
 import { fetchPhilippinesLocations } from '../utils/locations';
 import {
   calculateFixedBracketPricing,
@@ -80,6 +81,9 @@ const DEFAULT_MULTI_BRACKET_RATES = [
 ];
 
 function RoutePricingTable({ onSaveSnapshot, onOpenSavedItems, editingSnapshot, editRequestToken, onEditingSnapshotApplied }) {
+  // Theme context hook for dark mode support
+  const { isDarkMode } = useTheme();
+
   // Small controlled input that displays a '0' when underlying value is empty,
   // but allows the user to Backspace/Delete to clear it.
   const RateInput = ({ value, step = '0.01', className, onChange, ...rest }) => {
@@ -1404,17 +1408,17 @@ function RoutePricingTable({ onSaveSnapshot, onOpenSavedItems, editingSnapshot, 
             style={{
               width: '100%',
               maxWidth: '420px',
-              background: '#ffffff',
+              background: isDarkMode ? '#2a3142' : '#ffffff',
               borderRadius: '12px',
-              border: '1px solid #E8EDF2',
-              boxShadow: '0 18px 40px rgba(32, 41, 69, 0.24)',
+              border: `1px solid ${isDarkMode ? '#3a4555' : '#E8EDF2'}`,
+              boxShadow: isDarkMode ? '0 18px 40px rgba(0,0,0,0.4)' : '0 18px 40px rgba(32, 41, 69, 0.24)',
               padding: '18px',
             }}
           >
-            <h3 style={{ margin: '0 0 12px', color: '#202945', fontSize: '1rem', fontWeight: 800 }}>
+            <h3 style={{ margin: '0 0 12px', color: isDarkMode ? '#e8eef5' : '#202945', fontSize: '1rem', fontWeight: 800 }}>
               Add New Charge Code
             </h3>
-            <label style={{ display: 'block', fontSize: '0.9rem', color: '#202945', marginBottom: '6px', fontWeight: 600 }}>
+            <label style={{ display: 'block', fontSize: '0.9rem', color: isDarkMode ? '#e8eef5' : '#202945', marginBottom: '6px', fontWeight: 600 }}>
               Name
             </label>
             <input
@@ -1425,16 +1429,17 @@ function RoutePricingTable({ onSaveSnapshot, onOpenSavedItems, editingSnapshot, 
               style={{
                 width: '100%',
                 height: '40px',
-                border: '1px solid #a9afb6',
+                border: `1px solid ${isDarkMode ? '#404a5e' : '#a9afb6'}`,
                 borderRadius: '6px',
                 padding: '0 12px',
-                color: '#202945',
+                color: isDarkMode ? '#e8eef5' : '#202945',
+                backgroundColor: isDarkMode ? '#242d3d' : '#ffffff',
                 fontSize: '0.92rem',
                 marginBottom: '10px',
               }}
             />
             {!isConfigurationComplete && (
-              <p style={{ margin: '0 0 12px', color: '#7b8087', fontSize: '0.82rem' }}>
+              <p style={{ margin: '0 0 12px', color: isDarkMode ? '#a8b2c1' : '#7b8087', fontSize: '0.82rem' }}>
                 Complete configuration first before creating a charge code.
               </p>
             )}
@@ -1448,9 +1453,9 @@ function RoutePricingTable({ onSaveSnapshot, onOpenSavedItems, editingSnapshot, 
                   height: '38px',
                   padding: '0 14px',
                   borderRadius: '6px',
-                  border: '1px solid #c8d1dc',
-                  background: '#ffffff',
-                  color: '#596273',
+                  border: `1px solid ${isDarkMode ? '#3a4555' : '#c8d1dc'}`,
+                  background: isDarkMode ? '#242d3d' : '#ffffff',
+                  color: isDarkMode ? '#e8eef5' : '#596273',
                   fontWeight: 600,
                   cursor: 'pointer',
                 }}

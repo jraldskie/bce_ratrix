@@ -7,11 +7,16 @@
   background: #202945;
   color: #ffffff;
   transform: translateX(0);
-  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.2s ease, box-shadow 0.2s ease;
   z-index: 1100;
   border-radius: 0;
   box-shadow: 10px 0 28px rgba(2,6,23,0.24);
   overflow: hidden;
+}
+
+:root.dark-mode .sidebar-menu {
+  background: #1a1f2e;
+  box-shadow: 10px 0 28px rgba(0,0,0,0.4);
 }
 
 .sidebar-menu.open {
@@ -25,6 +30,11 @@
   gap: 6px;
   padding: 14px 16px 10px;
   border-bottom: 1px solid rgba(255,255,255,0.06);
+  transition: border-color 0.2s ease;
+}
+
+:root.dark-mode .menu-header {
+  border-bottom-color: rgba(255,255,255,0.08);
 }
 
 .menu-header h2 {

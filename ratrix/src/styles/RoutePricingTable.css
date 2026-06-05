@@ -17,6 +17,15 @@
   font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
   min-height: 100vh;
   box-sizing: border-box;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+:root.dark-mode .route-pricing-container {
+  --bg-light: #1a1f2e;
+  --secondary-color: #e8eef5;
+  --muted-color: #a8b2c1;
+  background: var(--bg-light);
+  color: var(--text-primary);
 }
 
 /* Layout with Config Panel */
@@ -40,6 +49,14 @@
   border: 1px solid #E8EDF2;
   margin-top: 25px;
   flex-shrink: 0;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+
+:root.dark-mode .config-panel {
+  background: #2a3142;
+  border-color: #3a4555;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+  color: var(--text-primary);
 }
 
 .config-header {
@@ -48,6 +65,11 @@
   padding-bottom: 16px;
   display: flex;
   align-items: center;
+  transition: border-color 0.2s ease;
+}
+
+:root.dark-mode .config-header {
+  border-bottom-color: #3a4555;
 }
 
 .config-collapse-btn {
@@ -62,9 +84,19 @@
   border-radius: 8px;
   cursor: pointer;
   color: var(--secondary-color);
+  transition: background 0.2s ease, color 0.2s ease;
 }
+
+:root.dark-mode .config-collapse-btn {
+  color: #e8eef5;
+}
+
 .config-collapse-btn:hover {
   background: rgba(0,0,0,0.03);
+}
+
+:root.dark-mode .config-collapse-btn:hover {
+  background: rgba(255,255,255,0.08);
 }
 
 .config-panel.collapsed {
@@ -110,6 +142,11 @@
   font-weight: 600;
   color: var(--secondary-color);
   margin-bottom: 8px;
+  transition: color 0.2s ease;
+}
+
+:root.dark-mode .config-label {
+  color: #e8eef5;
 }
 
 /* Freight Mode Buttons */
@@ -134,6 +171,11 @@
   padding: 12px 8px;
   gap: 8px;
   min-height: 88px;
+}
+
+:root.dark-mode .freight-icon-btn {
+  border-color: #3a4555;
+  background: #242d3d;
 }
 
 .freight-icon {
@@ -192,6 +234,13 @@
   padding-right: 28px;
 }
 
+:root.dark-mode .config-select {
+  background-color: #242d3d;
+  border-color: #3a4555;
+  color: #a8b2c1;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23a8b2c1' d='M0 0l6 8 6-8z'/%3E%3C/svg%3E");
+}
+
 .config-select option {
   color: var(--secondary-color);
 }
@@ -232,7 +281,14 @@
   margin-top: 2px;
   margin-bottom: 0;
   box-shadow: 0 1px 2px rgba(32, 41, 69, 0.04);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.2s ease, color 0.2s ease;
+}
+
+:root.dark-mode .charge-code-input {
+  background: #242d3d;
+  border-color: #3a4555;
+  color: #e8eef5;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.2);
 }
 
 .charge-code-action-btn {
@@ -273,6 +329,18 @@
   transform: translateY(0);
 }
 
+:root.dark-mode .charge-code-action-btn--solid {
+  background: #404a5e;
+}
+
+:root.dark-mode .charge-code-action-btn--solid:hover {
+  background: var(--main-color);
+}
+
+:root.dark-mode .charge-code-action-btn:hover {
+  color: var(--accent-color) !important;
+}
+
 .charge-code-modal-btn {
   height: 38px;
   padding: 0 14px;
@@ -298,6 +366,11 @@
   cursor: not-allowed;
 }
 
+:root.dark-mode .charge-code-modal-btn:disabled {
+  background: #3a4555;
+  color: #7a8493;
+}
+
 .content-panel {
   flex: 1;
   min-width: 0;
@@ -317,6 +390,13 @@
   border: 1px solid #E8EDF2;
   -webkit-overflow-scrolling: touch;
   margin-top: 8px;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+:root.dark-mode .pricing-table-wrapper {
+  background: #2a3142;
+  border-color: #3a4555;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
 }
 
 /* Scrollbar Styling */
@@ -329,13 +409,26 @@
   border-radius: 10px;
 }
 
+:root.dark-mode .pricing-table-wrapper::-webkit-scrollbar-track {
+  background: #1a1f2e;
+}
+
 .pricing-table-wrapper::-webkit-scrollbar-thumb {
   background: var(--secondary-color);
   border-radius: 10px;
+  transition: background 0.2s ease;
+}
+
+:root.dark-mode .pricing-table-wrapper::-webkit-scrollbar-thumb {
+  background: #3a4555;
 }
 
 .pricing-table-wrapper::-webkit-scrollbar-thumb:hover {
   background: var(--accent-color);
+}
+
+:root.dark-mode .pricing-table-wrapper::-webkit-scrollbar-thumb:hover {
+  background: #FCE200;
 }
 
 .pricing-table {
@@ -352,6 +445,11 @@
   position: sticky;
   top: 0;
   z-index: 50;
+  transition: background 0.2s ease;
+}
+
+:root.dark-mode .pricing-table thead {
+  background: #1a1f2e;
 }
 
 .pricing-table th {
@@ -361,6 +459,11 @@
   color: #ffffff;
   font-size: 0.9rem;
   border-right: 1px solid rgba(198, 138, 0, 0.2);
+  transition: border-color 0.2s ease;
+}
+
+:root.dark-mode .pricing-table th {
+  border-right-color: rgba(252, 226, 0, 0.15);
 }
 
 .pricing-table th:last-child {
@@ -405,10 +508,21 @@
   transition: all 0.2s ease;
 }
 
+:root.dark-mode .bracket-input {
+  border-color: #404a5e;
+  background: #242d3d;
+  color: #e8eef5;
+}
+
 .bracket-input:focus {
   outline: none;
   background: white;
   box-shadow: 0 0 0 2px rgba(32, 41, 69, 0.18);
+}
+
+:root.dark-mode .bracket-input:focus {
+  background: #2a3142;
+  box-shadow: 0 0 0 2px rgba(252, 226, 0, 0.15);
 }
 
 /* Hide number spinners in bracket/rate inputs so they look like plain fields */
@@ -416,6 +530,13 @@
 .rate-cell {
   appearance: textfield;
   -moz-appearance: textfield;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+:root.dark-mode .rate-cell {
+  background: #242d3d;
+  border-color: #3a4555;
+  color: #e8eef5;
 }
 
 .bracket-input::-webkit-outer-spin-button,
@@ -485,12 +606,24 @@
   min-height: 80px;
 }
 
+:root.dark-mode .pricing-table tbody tr {
+  border-bottom-color: #3a4555;
+}
+
 .pricing-table tbody tr:last-child {
   border-bottom: 2px solid #e5e7eb;
 }
 
+:root.dark-mode .pricing-table tbody tr:last-child {
+  border-bottom-color: #3a4555;
+}
+
 .pricing-table tbody tr:hover {
   background-color: #fafafa;
+}
+
+:root.dark-mode .pricing-table tbody tr:hover {
+  background-color: #2f3a4d;
 }
 
 .pricing-table td {
@@ -524,7 +657,7 @@
 
 
 .btn-add-row {
-  background: #4CB6BD;
+  background: var(--secondary-color);
   color: #fff;
   border: none;
   border-radius: 8px;
@@ -533,18 +666,26 @@
   padding: 0 22px;
   min-height: 42px;
   cursor: pointer;
-  transition: background 0.18s, color 0.18s, opacity 0.18s;
+  transition: background 0.18s, color 0.18s, opacity 0.18s, box-shadow 0.18s;
   display: inline-flex;
   align-items: center;
   gap: 8px;
   white-space: nowrap;
-  box-shadow: none;
+  box-shadow: 0 2px 8px rgba(32, 41, 69, 0.15);
 }
 
-
 .btn-add-row:hover:not(:disabled) {
-  background: #389fa7;
+  background: var(--main-color);
   color: #fff;
+  box-shadow: 0 4px 12px rgba(32, 41, 69, 0.18);
+}
+
+:root.dark-mode .btn-add-row {
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+:root.dark-mode .btn-add-row:hover:not(:disabled) {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
 }
 
 .rate-cell:focus {
@@ -552,6 +693,13 @@
   border-color: var(--secondary-color);
   background: #F5F8FC;
   box-shadow: 0 0 0 3px rgba(32, 41, 69, 0.08);
+  transition: all 0.2s ease;
+}
+
+:root.dark-mode .rate-cell:focus {
+  background: #2a3142;
+  border-color: var(--accent-color);
+  box-shadow: 0 0 0 3px rgba(252, 226, 0, 0.1);
 }
 
 
@@ -587,6 +735,15 @@
   box-shadow: 0 4px 12px rgba(32, 41, 69, 0.18);
 }
 
+:root.dark-mode .btn-add-row,
+:root.dark-mode .btn-add-row:hover {
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+:root.dark-mode .btn-add-row:hover {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+}
+
 /* Break Weight Button */
 .btn-breakweight {
   background: var(--secondary-color);
@@ -611,6 +768,15 @@
   box-shadow: 0 4px 12px rgba(32, 41, 69, 0.18);
 }
 
+:root.dark-mode .btn-breakweight,
+:root.dark-mode .btn-breakweight:hover {
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+:root.dark-mode .btn-breakweight:hover {
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+}
+
 /* Scenario Section */
 .scenario-section {
   background: #F5F8FC;
@@ -619,6 +785,12 @@
   border-radius: 8px;
   overflow: hidden;
   box-shadow: 0 4px 12px rgba(32, 41, 69, 0.08);
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+:root.dark-mode .scenario-section {
+  background: #2a3142;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
 }
 
 
@@ -630,6 +802,13 @@
   margin-bottom: 20px;
   box-shadow: 0 4px 12px rgba(32, 41, 69, 0.08);
   border: 1px solid #E8EDF2;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+:root.dark-mode .test-section {
+  background: #2a3142;
+  border-color: #3a4555;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
 }
 
 .test-controls {
@@ -648,6 +827,11 @@
   font-weight: 600;
   color: var(--secondary-color);
   font-size: 0.9rem;
+  transition: color 0.2s ease;
+}
+
+:root.dark-mode .control-group label {
+  color: #e8eef5;
 }
 
 .route-selector,
@@ -662,6 +846,13 @@
   color: var(--secondary-color);
 }
 
+:root.dark-mode .route-selector,
+:root.dark-mode .weight-input {
+  background: #242d3d;
+  border-color: #3a4555;
+  color: #e8eef5;
+}
+
 .route-selector:hover,
 .weight-input:hover {
   border-color: var(--accent-color);
@@ -673,6 +864,12 @@
   border-color: var(--secondary-color);
   background: #F5F8FC;
   box-shadow: 0 0 0 3px rgba(32, 41, 69, 0.08);
+}
+
+:root.dark-mode .route-selector:focus,
+:root.dark-mode .weight-input:focus {
+  background: #2a3142;
+  box-shadow: 0 0 0 3px rgba(252, 226, 0, 0.1);
 }
 
 .rounding-options {
@@ -697,9 +894,20 @@
   font-weight: 500;
 }
 
+:root.dark-mode .rounding-option {
+  background: #242d3d;
+  border-color: #3a4555;
+  color: #a8b2c1;
+}
+
 .rounding-option:hover {
   border-color: #97A9C4;
   background: #F7FAFF;
+}
+
+:root.dark-mode .rounding-option:hover {
+  border-color: #4a5568;
+  background: #2f3a4d;
 }
 
 .rounding-option.active {
@@ -708,12 +916,22 @@
   box-shadow: 0 0 0 2px rgba(32, 41, 69, 0.08);
 }
 
+:root.dark-mode .rounding-option.active {
+  border-color: var(--accent-color);
+  background: #2a3142;
+  box-shadow: 0 0 0 2px rgba(252, 226, 0, 0.15);
+}
+
 .rounding-option input[type="radio"] {
   margin: 0;
   width: 16px;
   height: 16px;
   flex-shrink: 0;
   accent-color: var(--secondary-color);
+}
+
+:root.dark-mode .rounding-option input[type="radio"] {
+  accent-color: var(--accent-color);
 }
 
 .rounding-option span {
@@ -728,6 +946,13 @@
   box-shadow: 0 4px 12px rgba(32, 41, 69, 0.08);
   margin-top: 20px;
   border: 1px solid #E8EDF2;
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+:root.dark-mode .formula-section {
+  background: #2a3142;
+  border-color: #3a4555;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
 }
 
 .formula-table {
@@ -737,6 +962,11 @@
 
 .formula-table tbody tr {
   border-bottom: 1px solid #E8EDF2;
+  transition: border-color 0.2s ease;
+}
+
+:root.dark-mode .formula-table tbody tr {
+  border-bottom-color: #3a4555;
 }
 
 .formula-table tbody tr:last-child {
@@ -746,6 +976,7 @@
 .formula-table td {
   padding: 16px 18px;
   font-size: 0.95rem;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 .formula-table .label {
@@ -757,15 +988,29 @@
   border-right: 2px solid var(--accent-color);
 }
 
+:root.dark-mode .formula-table .label {
+  background: #1a1f2e;
+  border-right-color: var(--accent-color);
+}
+
 .formula-table .value {
   color: #1F2937;
   font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+:root.dark-mode .formula-table .value {
+  color: #a8b2c1;
 }
 
 .formula-table .total-row .label {
   background: var(--secondary-color);
   color: #ffffff;
   font-weight: 800;
+}
+
+:root.dark-mode .formula-table .total-row .label {
+  background: #1a1f2e;
 }
 
 .formula-table .total-row .value {
@@ -893,75 +1138,7 @@
   }
 
 
-/* Palette overrides for Boss Cargo Express */
-.route-pricing-container {
-  --main-color: #00A39D;
-  --secondary-color: #202945;
-  --accent-color: #FCE200;
-}
 
-/* Primary text and labels */
-.route-pricing-container .config-header h3,
-.route-pricing-container .config-label,
-.route-pricing-container .freight-label,
-.route-pricing-container .freight-icon,
-.route-pricing-container .control-group label,
-.route-pricing-container .charge-code-input {
-  color: var(--secondary-color) !important;
-}
-
-/* Buttons */
-.route-pricing-container .btn-add-row,
-.route-pricing-container .btn-breakweight {
-  background: var(--secondary-color) !important;
-  color: #fff !important;
-}
-.route-pricing-container .btn-add-row:hover,
-.route-pricing-container .btn-breakweight:hover {
-  background: var(--main-color) !important;
-}
-
-/* Active accents */
-.route-pricing-container .freight-icon-btn.active {
-  border-color: var(--main-color) !important;
-  box-shadow: 0 0 0 3px rgba(0,163,157,0.08) !important;
-}
-.route-pricing-container .freight-icon-btn.active .freight-icon,
-.route-pricing-container .freight-icon-btn.active .freight-label {
-  color: var(--main-color) !important;
-}
-
-/* Table header and totals */
-.route-pricing-container .pricing-table thead {
-  background: var(--secondary-color) !important;
-}
-.route-pricing-container .pricing-table th {
-  color: #fff !important;
-}
-.route-pricing-container .formula-table .label {
-  background: var(--secondary-color) !important;
-  border-right: 2px solid var(--accent-color) !important;
-}
-.route-pricing-container .formula-table .total-row .value {
-  color: var(--accent-color) !important;
-}
-
-/* Focus states */
-.route-pricing-container .bracket-input:focus,
-.route-pricing-container .rate-cell:focus,
-.route-pricing-container .route-selector:focus,
-.route-pricing-container .weight-input:focus {
-  border-color: var(--secondary-color) !important;
-  box-shadow: 0 0 0 3px rgba(32,41,69,0.08) !important;
-}
-
-/* Scrollbar */
-.route-pricing-container .pricing-table-wrapper::-webkit-scrollbar-thumb {
-  background: var(--secondary-color) !important;
-}
-.route-pricing-container .pricing-table-wrapper::-webkit-scrollbar-thumb:hover {
-  background: var(--accent-color) !important;
-}
   .model-selector label {
     width: 100%;
     text-align: left;
@@ -1238,6 +1415,14 @@
   background: #b7c0c8 !important;
   border-color: #b7c0c8 !important;
   color: #fff !important;
+}
+
+:root.dark-mode .btn-save-table.disabled,
+:root.dark-mode .btn-save-table:disabled {
+  background: #3a4555 !important;
+  border-color: #3a4555 !important;
+  color: #7a8493 !important;
+  opacity: 0.6;
 }
 
 .content-panel {
@@ -2072,3 +2257,230 @@
     font-size: 1.05rem;
   }
 }
+
+/* Palette overrides for Boss Cargo Express */
+.route-pricing-container {
+  --main-color: #00A39D;
+  --secondary-color: #202945;
+  --accent-color: #FCE200;
+}
+
+/* Primary text and labels */
+.route-pricing-container .config-header h3,
+.route-pricing-container .config-label,
+.route-pricing-container .freight-label,
+.route-pricing-container .freight-icon,
+.route-pricing-container .control-group label,
+.route-pricing-container .charge-code-input {
+  color: var(--secondary-color) !important;
+}
+
+/* Buttons */
+.route-pricing-container .btn-add-row,
+.route-pricing-container .btn-breakweight {
+  background: var(--secondary-color) !important;
+  color: #fff !important;
+}
+.route-pricing-container .btn-add-row:hover,
+.route-pricing-container .btn-breakweight:hover {
+  background: var(--main-color) !important;
+}
+
+/* Active accents */
+.route-pricing-container .freight-icon-btn.active {
+  border-color: var(--main-color) !important;
+  box-shadow: 0 0 0 3px rgba(0,163,157,0.08) !important;
+}
+.route-pricing-container .freight-icon-btn.active .freight-icon,
+.route-pricing-container .freight-icon-btn.active .freight-label {
+  color: var(--main-color) !important;
+}
+
+/* Table header and totals */
+.route-pricing-container .pricing-table thead {
+  background: var(--secondary-color) !important;
+}
+.route-pricing-container .pricing-table th {
+  color: #fff !important;
+}
+.route-pricing-container .formula-table .label {
+  background: var(--secondary-color) !important;
+  border-right: 2px solid var(--accent-color) !important;
+}
+.route-pricing-container .formula-table .total-row .value {
+  color: var(--accent-color) !important;
+}
+
+/* Focus states */
+.route-pricing-container .bracket-input:focus,
+.route-pricing-container .rate-cell:focus,
+.route-pricing-container .route-selector:focus,
+.route-pricing-container .weight-input:focus {
+  border-color: var(--secondary-color) !important;
+  box-shadow: 0 0 0 3px rgba(32,41,69,0.08) !important;
+}
+
+/* Scrollbar */
+.route-pricing-container .pricing-table-wrapper::-webkit-scrollbar-thumb {
+  background: var(--secondary-color) !important;
+}
+.route-pricing-container .pricing-table-wrapper::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-color) !important;
+}
+
+/* Dark Mode overrides for Boss Cargo Express Palette elements */
+:root.dark-mode .route-pricing-container .config-header h3,
+:root.dark-mode .route-pricing-container .config-label,
+:root.dark-mode .route-pricing-container .freight-label,
+:root.dark-mode .route-pricing-container .freight-icon,
+:root.dark-mode .route-pricing-container .control-group label,
+:root.dark-mode .route-pricing-container .charge-code-input {
+  color: var(--secondary-color) !important;
+}
+
+:root.dark-mode .route-pricing-container .pricing-table thead {
+  background: #1a1f2e !important;
+}
+
+:root.dark-mode .route-pricing-container .pricing-table th {
+  color: #e8eef5 !important;
+}
+
+:root.dark-mode .route-pricing-container .btn-add-row,
+:root.dark-mode .route-pricing-container .btn-breakweight {
+  background: #242d3d !important;
+  border: 1px solid #3a4555 !important;
+  color: #e8eef5 !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3) !important;
+}
+
+:root.dark-mode .route-pricing-container .btn-add-row:hover,
+:root.dark-mode .route-pricing-container .btn-breakweight:hover {
+  background: var(--main-color) !important;
+  color: #ffffff !important;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4) !important;
+}
+
+:root.dark-mode .route-pricing-container .formula-table .label {
+  background: #1a1f2e !important;
+  color: #a8b2c1 !important;
+  border-right: 2px solid var(--accent-color) !important;
+}
+
+:root.dark-mode .route-pricing-container .formula-table .total-row .value {
+  color: var(--accent-color) !important;
+}
+
+:root.dark-mode .route-pricing-container .pricing-table-wrapper::-webkit-scrollbar-thumb {
+  background: #3a4555 !important;
+}
+
+:root.dark-mode .route-pricing-container .pricing-table-wrapper::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-color) !important;
+}
+
+:root.dark-mode .route-pricing-container .bracket-input:focus,
+:root.dark-mode .route-pricing-container .rate-cell:focus,
+:root.dark-mode .route-pricing-container .route-selector:focus,
+:root.dark-mode .route-pricing-container .weight-input:focus {
+  border-color: var(--accent-color) !important;
+  box-shadow: 0 0 0 3px rgba(252, 226, 0, 0.15) !important;
+}
+
+/* React-Select Dark Mode Styling */
+:root.dark-mode .react-select__control {
+  background: #242d3d !important;
+  border-color: #3a4555 !important;
+  box-shadow: inset 0 1px 1px rgba(0,0,0,0.2), 0 1px 2px rgba(0,0,0,0.2) !important;
+}
+
+:root.dark-mode .react-select__control:hover {
+  border-color: var(--accent-color) !important;
+}
+
+:root.dark-mode .react-select__control--is-focused {
+  border-color: var(--accent-color) !important;
+  box-shadow: 0 0 0 2px rgba(252, 226, 0, 0.15) !important;
+}
+
+:root.dark-mode .react-select__placeholder {
+  color: #a8b2c1 !important;
+}
+
+:root.dark-mode .react-select__single-value {
+  color: #e8eef5 !important;
+}
+
+:root.dark-mode .react-select__indicator-separator {
+  background-color: #3a4555 !important;
+}
+
+:root.dark-mode .react-select__dropdown-indicator {
+  color: #a8b2c1 !important;
+}
+
+:root.dark-mode .react-select__dropdown-indicator:hover {
+  color: #e8eef5 !important;
+}
+
+:root.dark-mode .react-select__menu {
+  background: #2a3142 !important;
+  border: 1px solid #3a4555 !important;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.4) !important;
+}
+
+:root.dark-mode .react-select__option {
+  color: #e8eef5 !important;
+  background: transparent !important;
+}
+
+:root.dark-mode .react-select__option--is-focused {
+  background: #3a4555 !important;
+  color: #ffffff !important;
+}
+
+:root.dark-mode .react-select__option--is-selected {
+  background: #202945 !important;
+  color: var(--accent-color) !important;
+}
+
+/* Pagination Dark Mode Styling */
+:root.dark-mode .pagination-nav,
+:root.dark-mode .pagination-page {
+  background: #242d3d;
+  border-color: #3a4555;
+  color: #a8b2c1;
+}
+
+:root.dark-mode .pagination-nav:hover,
+:root.dark-mode .pagination-page:hover {
+  background: #2a3142;
+  color: #e8eef5;
+  border-color: #4a5568;
+}
+
+:root.dark-mode .pagination-nav:disabled {
+  opacity: 0.35;
+  background: #1a1f2e;
+  border-color: #2a3142;
+  color: #596273;
+}
+
+:root.dark-mode .pagination-page.active {
+  border-color: var(--accent-color);
+  color: var(--accent-color);
+  background: #2a3142;
+  font-weight: 700;
+}
+
+:root.dark-mode .pagination-size select {
+  background: #242d3d;
+  border-color: #3a4555;
+  color: #e8eef5;
+}
+
+:root.dark-mode .pagination-size select option {
+  background: #242d3d;
+  color: #e8eef5;
+}
+

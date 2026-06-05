@@ -1,9 +1,11 @@
 import React from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCalculator, faMoon, faBarsStaggered, faChevronLeft } from '@fortawesome/free-solid-svg-icons';
+import { faCalculator, faMoon, faSun, faBarsStaggered, faChevronLeft } from '@fortawesome/free-solid-svg-icons';
+import { useTheme } from '../contexts/ThemeContext';
 import '../styles/Header.css';
 
 export default function Header({ menuOpen, toggleMenu }) {
+  const { isDarkMode, toggleDarkMode } = useTheme();
   const menuToggleIcon = menuOpen ? faChevronLeft : faBarsStaggered;
 
   return (
@@ -30,10 +32,11 @@ export default function Header({ menuOpen, toggleMenu }) {
         <div className="header-actions">
           <button
             className="darkmode-button"
-            aria-label="Dark mode (no-op)"
-            title="Dark mode (no-op)"
+            onClick={toggleDarkMode}
+            aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+            title={isDarkMode ? 'Light Mode' : 'Dark Mode'}
           >
-            <FontAwesomeIcon icon={faMoon} className="darkmode-icon" />
+            <FontAwesomeIcon icon={isDarkMode ? faSun : faMoon} className="darkmode-icon" />
           </button>
         </div>
       </div>

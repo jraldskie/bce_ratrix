@@ -2,6 +2,11 @@
   width: 100%;
   padding: 18px 4px 8px;
   color: #102a56;
+  transition: color 0.2s ease;
+}
+
+:root.dark-mode .about-section {
+  color: #e8eef5;
 }
 
 .about-hero {
@@ -24,6 +29,12 @@
   font-weight: 800;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+:root.dark-mode .about-kicker {
+  background: rgba(0, 163, 157, 0.15);
+  color: #00d4cc;
 }
 
 .about-heading {
@@ -32,12 +43,22 @@
   line-height: 1.02;
   color: #122c52;
   font-weight: 900;
+  transition: color 0.2s ease;
+}
+
+:root.dark-mode .about-heading {
+  color: #e8eef5;
 }
 
 .about-sub {
   margin: 0;
   color: #516173;
   max-width: 72ch;
+  transition: color 0.2s ease;
+}
+
+:root.dark-mode .about-sub {
+  color: #a8b2c1;
 }
 
 .about-hero p {
@@ -45,6 +66,11 @@
   margin: 0;
   color: #5c6474;
   line-height: 1.55;
+  transition: color 0.2s ease;
+}
+
+:root.dark-mode .about-hero p {
+  color: #a8b2c1;
 }
 
 .about-summary-card {
@@ -88,6 +114,13 @@
   place-items: center;
   text-align: center;
   padding: 36px 18px;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+:root.dark-mode .about-empty-state {
+  background: rgba(42, 49, 66, 0.4);
+  border-color: rgba(255, 255, 255, 0.1);
+  color: #e8eef5;
 }
 
 .about-empty-icon {
@@ -104,6 +137,11 @@
 .about-empty-state p {
   margin: 0;
   color: #5c6474;
+  transition: color 0.2s ease;
+}
+
+:root.dark-mode .about-empty-state p {
+  color: #a8b2c1;
 }
 
 .about-list {
@@ -122,6 +160,13 @@
   border: 1px solid rgba(16, 42, 86, 0.06);
   background: #ffffff;
   box-shadow: 0 18px 40px rgba(32, 41, 69, 0.06);
+  transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+:root.dark-mode .about-item-card {
+  background: #2a3142;
+  border-color: rgba(255,255,255,0.08);
+  box-shadow: 0 18px 40px rgba(0,0,0,0.2);
 }
 
 .about-item-main {
@@ -140,18 +185,33 @@
   margin: 0;
   font-size: 1.05rem;
   color: #122c52;
+  transition: color 0.2s ease;
+}
+
+:root.dark-mode .about-item-name {
+  color: #e8eef5;
 }
 
 .about-item-sub {
   margin: 6px 0 0;
   color: #506075;
   font-size: 0.95rem;
+  transition: color 0.2s ease;
+}
+
+:root.dark-mode .about-item-sub {
+  color: #a8b2c1;
 }
 
 .about-item-title-row p {
   margin: 6px 0 0;
   color: #5c6474;
   font-size: 0.92rem;
+  transition: color 0.2s ease;
+}
+
+:root.dark-mode .about-item-title-row p {
+  color: #a8b2c1;
 }
 
 .about-item-meta {
@@ -161,12 +221,22 @@
   white-space: nowrap;
   color: #6b7280;
   font-size: 0.86rem;
+  transition: color 0.2s ease;
+}
+
+:root.dark-mode .about-item-meta {
+  color: #a8b2c1;
 }
 
 .about-item-date {
   margin-left: 6px;
   color: #6b7280;
   font-size: 0.86rem;
+  transition: color 0.2s ease;
+}
+
+:root.dark-mode .about-item-date {
+  color: #a8b2c1;
 }
 
 .about-badges {
@@ -186,6 +256,12 @@
   color: #2b3b52;
   font-size: 0.82rem;
   font-weight: 600;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+:root.dark-mode .about-badges span {
+  background: #404a5e;
+  color: #e8eef5;
 }
 
 .about-item-actions {
@@ -218,12 +294,26 @@
   color: #20304f;
   border-color: rgba(32, 41, 69, 0.06);
   box-shadow: 0 6px 18px rgba(32,41,69,0.04);
+  transition: all 0.18s ease;
+}
+
+:root.dark-mode .about-action-btn.ghost {
+  background: #242d3d;
+  color: #e8eef5;
+  border-color: rgba(255,255,255,0.1);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.2);
 }
 
 .about-action-btn.solid {
   background: #202945;
   color: #fff;
   box-shadow: 0 8px 20px rgba(32,41,69,0.08);
+  transition: all 0.18s ease;
+}
+
+:root.dark-mode .about-action-btn.solid {
+  background: #404a5e;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.3);
 }
 
 .about-action-btn.solid:hover:not(:disabled),
@@ -242,6 +332,11 @@
   justify-content: center;
   z-index: 2200;
   padding: 16px;
+  transition: background 0.2s ease;
+}
+
+:root.dark-mode .about-modal-backdrop {
+  background: rgba(0, 0, 0, 0.7);
 }
 
 .about-modal-card {
@@ -252,6 +347,13 @@
   background: #ffffff;
   box-shadow: 0 24px 64px rgba(16, 42, 86, 0.28);
   padding: 22px;
+  transition: background 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+
+:root.dark-mode .about-modal-card {
+  background: #2a3142;
+  box-shadow: 0 24px 64px rgba(0,0,0,0.5);
+  color: #e8eef5;
 }
 
 .about-modal-header {
@@ -265,6 +367,11 @@
 .about-modal-header h3 {
   margin: 10px 0 0;
   font-size: 1.4rem;
+  transition: color 0.2s ease;
+}
+
+:root.dark-mode .about-modal-header h3 {
+  color: #e8eef5;
 }
 
 .about-modal-close {
@@ -277,6 +384,21 @@
   font-size: 1.5rem;
   line-height: 1;
   color: #20304f;
+  transition: all 0.2s ease;
+}
+
+:root.dark-mode .about-modal-close {
+  background: #242d3d;
+  border-color: rgba(255,255,255,0.1);
+  color: #e8eef5;
+}
+
+.about-modal-close:hover {
+  background-color: #f0f4f8;
+}
+
+:root.dark-mode .about-modal-close:hover {
+  background: #3a4555;
 }
 
 .about-modal-grid {
@@ -290,6 +412,12 @@
   border-radius: 16px;
   background: #f7f9fc;
   border: 1px solid rgba(16, 42, 86, 0.08);
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+:root.dark-mode .about-modal-grid > div {
+  background: #242d3d;
+  border-color: rgba(255,255,255,0.1);
 }
 
 .about-modal-grid span,
@@ -300,6 +428,12 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  transition: color 0.2s ease;
+}
+
+:root.dark-mode .about-modal-grid span,
+:root.dark-mode .about-modal-section h4 {
+  color: #a8b2c1;
 }
 
 .about-modal-grid strong {
@@ -307,6 +441,11 @@
   margin-top: 6px;
   color: #102a56;
   font-size: 1rem;
+  transition: color 0.2s ease;
+}
+
+:root.dark-mode .about-modal-grid strong {
+  color: #e8eef5;
 }
 
 .about-modal-section {
@@ -330,16 +469,32 @@
   border-radius: 14px;
   background: #f7f9fc;
   border: 1px solid rgba(16, 42, 86, 0.08);
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+:root.dark-mode .about-route-row {
+  background: #242d3d;
+  border-color: rgba(255,255,255,0.1);
 }
 
 .about-route-row strong {
   font-size: 0.95rem;
   color: #102a56;
+  transition: color 0.2s ease;
+}
+
+:root.dark-mode .about-route-row strong {
+  color: #e8eef5;
 }
 
 .about-route-row span {
   color: #6b7280;
   white-space: nowrap;
+  transition: color 0.2s ease;
+}
+
+:root.dark-mode .about-route-row span {
+  color: #a8b2c1;
 }
 
 .about-modal-footer {
